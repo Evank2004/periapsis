@@ -39,3 +39,28 @@ fitter = p.MCMCFitter(
 result = fitter.fit(fit_data)
 ```
 
+## Citations
+
+If you use `periapsis`, please cite [our paper](https://scixplorer.org/abs/2026arXiv261134753K/abstract), E. Kerr, et al. (2026):
+
+```
+@ARTICLE{2026arXiv261134753K,
+       author = {{Kerr}, Evan and {Whitaker}, Matthew and {Seth}, Anil and {Strader}, Jay and {H{\"a}berle}, Maximilian and {Kamann}, Sebastian},
+        title = "{periapsis: A Comprehensive Orbital Fitting Package}",
+      journal = {arXiv e-prints},
+     keywords = {Solar and Stellar Astrophysics, Earth and Planetary Astrophysics, Instrumentation and Methods for Astrophysics},
+         year = 2026,
+        month = nov,
+          eid = {arXiv:2611.34753},
+        pages = {arXiv:2611.34753},
+          doi = {10.48550/arXiv.2611.34753},
+archivePrefix = {arXiv},
+       eprint = {2611.34753},
+ primaryClass = {astro-ph.SR},
+       adsurl = {https://scixplorer.org/abs/2026arXiv261134753K},
+      adsnote = {Provided by the SAO/NASA Astrophysics Data System}
+}
+```
+
+We also encourage you to cite the papers for [emcee](https://scixplorer.org/abs/2013PASP..125..306F/abstract) and/or [UltraNest](https://scixplorer.org/abs/2021JOSS....6.3001B/abstract) if you use those methods.
+

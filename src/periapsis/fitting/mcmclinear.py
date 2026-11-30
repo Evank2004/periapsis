@@ -116,7 +116,7 @@ class MCMCLinearFitter(Fitter):
             for name in self.early_prior_params:
                 val = early_transformed[name]
                 if not np.isfinite(val):
-                    return -np.inf
+                    return -np.inf, np.zeros(len(self.cols))*np.nan
                 ln_prior += canonical_priors[name].logpdf(val)
             
             # Calculate full orbit solution and chi2
@@ -142,11 +142,11 @@ class MCMCLinearFitter(Fitter):
             for name in self.late_prior_params:
                 val = late_transformed[name]
                 if not np.isfinite(val):
-                    return -np.inf
+                    return -np.inf, mu_sample
                 ln_prior += canonical_priors[name].logpdf(val)
 
             if not np.isfinite(chi2):
-                return -np.inf
+                return -np.inf, mu_sample
             
             
             ln_likelihood = -0.5 * (

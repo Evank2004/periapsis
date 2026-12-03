@@ -164,3 +164,22 @@ def test_inferred_units_with_explicit_units():
     assert units.get_parameter_unit("mu_alpha_ang") == u.mas / u.yr
     assert units.get_parameter_unit("a1_ang") == u.arcsec
     assert units.get_parameter_unit("a2_ang") == u.mas
+
+def test_rv_instrument_offset_uses_rv_unit():
+    units = UnitSystem({"t": u.yr, "rv": u.km / u.s, "rv_err": u.km / u.s})
+
+    assert units.get_parameter_unit("rv_HJST_offset") == u.km / u.s
+
+
+def test_astrometry_instrument_offset_uses_position_unit():
+    angular_units = UnitSystem({"x": u.mas, "y": u.mas})
+    physical_units = UnitSystem({"x": u.AU, "y": u.AU})
+
+    assert angular_units.get_parameter_unit("astro_HST_x_offset") == u.mas
+    assert physical_units.get_parameter_unit("astro_HST_x_offset") == u.AU
+
+
+def test_flux_ratio_is_dimensionless():
+    units = UnitSystem({"x": u.mas, "y": u.mas})
+
+    assert units.get_parameter_unit("f_F814W") == u.dimensionless_unscaled

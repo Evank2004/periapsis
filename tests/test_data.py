@@ -237,6 +237,24 @@ def test_astrometry_chi2_uses_both_weighted_coordinates_and_system():
     assert system == "1"
 
 
+def test_astrometry_chi2_applies_instrument_offsets():
+    data = make_astrometry(
+        x=[2.0, 4.0, 6.0],
+        y=[-1.0, 1.0, 3.0],
+        instrument="HST",
+    )
+    orbit = DummyOrbit(
+        x=[1.0, 3.0, 5.0],
+        y=[0.0, 2.0, 4.0],
+        params={
+            "astro_HST_x_offset": 1.0,
+            "astro_HST_y_offset": -1.0,
+        },
+    )
+
+    assert data.chi2(orbit) == pytest.approx(0.0)
+
+
 def test_astrometry_log_likelihood_applies_component_offsets():
     data = make_astrometry(
         x=[2.0, 4.0, 6.0],
@@ -323,6 +341,16 @@ def test_radial_velocity_chi2_is_weighted_and_passes_system():
     assert system == "2"
 
 
+def test_radial_velocity_chi2_applies_instrument_offset():
+    data = make_rv(rv=[10.0, 12.0, 14.0], instrument="HIRES")
+    orbit = DummyOrbit(
+        rv=[9.0, 11.0, 13.0],
+        params={"rv_HIRES_offset": 1.0},
+    )
+
+    assert data.chi2(orbit) == pytest.approx(0.0)
+
+
 def test_radial_velocity_observation_accessors_return_original_arrays():
     data = make_rv()
 
@@ -386,6 +414,16 @@ def test_gaia_chi2_uses_reported_uncertainties_without_jitter():
     assert call[3] is data.cpsi
     assert call[4] is data.plx_fac
     assert call[5] == "1"
+
+
+def test_gaia_chi2_applies_instrument_offset():
+    data = make_gaia(x=[2.0, 2.0, 2.0])
+    orbit = DummyOrbit(
+        gaia=[0.0, 0.0, 0.0],
+        params={"astro_Gaia_offset": 2.0},
+    )
+
+    assert data.chi2(orbit) == pytest.approx(0.0)
 
 
 def test_gaia_log_likelihood_applies_scalar_instrument_offset():

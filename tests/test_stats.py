@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from astropy import units as u
 
-from periapsis.data import AstrometryData, GaiaData, RadialVelocityData
+from periapsis.data import AstrometryData, GaiaData, JointData, RadialVelocityData
 from periapsis.prior import FixedPrior
 from periapsis.stats import stat_funcs
 
@@ -261,6 +261,57 @@ def test_red_chi2_uses_one_observable_per_rv_epoch(monkeypatch):
     result = stat_funcs.red_chi2(results, data)
 
     assert result == pytest.approx((2.0, 1.0, np.sqrt(2.0), 1.0, 3))
+
+
+def test_red_chi2_keeps_instrument_components_separate(monkeypatch):
+    install_fake_model_builders(monkeypatch)
+    reference = AstrometryData(
+        t=np.arange(3.0),
+        x=np.zeros(3),
+        y=np.zeros(3),
+        x_err=1.0,
+        y_err=1.0,
+        units=ASTRO_UNITS,
+        system=1,
+        instrument="HST",
+    )
+    offset_data = AstrometryData(
+        t=np.arange(3.0),
+        x=np.ones(3),
+        y=-np.ones(3),
+        x_err=1.0,
+        y_err=1.0,
+        units=ASTRO_UNITS,
+        system=1,
+        instrument="JWST",
+    )
+    data = JointData(
+        [reference, offset_data],
+        instrument_offsets=True,
+        ref_astrometry_instrument="HST",
+    )
+    seen_instruments = []
+    for component in data.datas:
+        def chi2(model, *, _component=component, **kwargs):
+            seen_instruments.append(_component.instrument)
+            if _component.instrument == "JWST":
+                assert model.parameters["astro_JWST_x_offset"] == 1.0
+                assert model.parameters["astro_JWST_y_offset"] == -1.0
+            return 0.0
+
+        component.chi2 = chi2
+
+    params = {
+        "P": 2.0,
+        "astro_JWST_x_offset": 1.0,
+        "astro_JWST_y_offset": -1.0,
+    }
+    results = make_results(MAP_params=params, median_params=params)
+
+    result = stat_funcs.red_chi2(results, data)
+
+    assert result == pytest.approx((0.0, 0.0, 0.0, 0.0, 9))
+    assert set(seen_instruments) == {"HST", "JWST"}
 
 
 def test_delta_chi2_requires_map_and_median_parameters():

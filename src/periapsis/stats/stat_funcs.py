@@ -6,7 +6,7 @@ from periapsis.data.common import _AstrometryDataBase, AstrometryData, PhysicalA
 from periapsis.data.data import Data
 from periapsis.data import GaiaData, JointData
 from periapsis.utils.parameter_samples import ParameterSamples
-from periapsis.utils.helpers import _flatten_and_join
+from periapsis.utils.helpers import _flatten_joint
 from periapsis.params.units import get_unit_type
 import periapsis.utils.helpers as helpers
 from periapsis.model.orbit import Orbit
@@ -85,7 +85,12 @@ def _summary_params(results, summary_name):
 def _fit_jitter(params, data):
     if isinstance(data, GaiaData):
         return params.get("astro_jitter", params.get("astro_Gaia_jitter"))
-    prefix = "astro" if isinstance(data, AstrometryData) else "rv"
+    if isinstance(data, (AstrometryData, PhysicalAstrometryData)):
+        prefix = "astro"
+    elif isinstance(data, RadialVelocityData):
+        prefix = "rv"
+    else:
+        return None
     name = f"{prefix}_jitter" if data.instrument is None else f"{prefix}_{data.instrument}_jitter"
     return params.get(name)
 
@@ -101,11 +106,31 @@ def _model_chi2(model, params, data):
     return data.chi2(model)
 
 
+def _num_free_parameters(results, map_params):
+    fixed_names = {
+        name
+        for name, prior in getattr(results, "priors", {}).items()
+        if isinstance(prior, FixedPrior)
+    }
+
+    fitter = getattr(results, "fitter", None)
+    if fitter is not None:
+        sampled_names = getattr(fitter, "sample_order", None)
+        if sampled_names is None:
+            sampled_names = getattr(fitter, "param_order", None)
+        if sampled_names is not None:
+            free_names = set(sampled_names)
+            free_names.update(getattr(fitter, "cols", {}).keys())
+            return len(free_names - fixed_names)
+
+    return len(set(map_params) - fixed_names)
+
+
 def red_chi2(results,data,savepath=None):
     '''
     Returns reduced Chi2 value for the MAP and median fit
     '''
-    datas = _flatten_and_join(data)
+    datas = _flatten_joint(data)
 
     map_params = _summary_params(results, "MAP")
     med_params = _summary_params(results, "median")
@@ -117,7 +142,7 @@ def red_chi2(results,data,savepath=None):
     med_params = dict(med_params)
 
     
-    num_free_params = len(map_params) - len([p for p in map_params if isinstance(results.priors.get(p), FixedPrior)])
+    num_free_params = _num_free_parameters(results, map_params)
     med_chi2 = []
     map_chi2 = []
     dof = 0
@@ -155,9 +180,9 @@ def delta_chi2(results,data,savepath=None):
     map_params = dict(map_params)
     med_params = dict(med_params)
 
-    num_free_params = len(map_params) - len([p for p in map_params if isinstance(results.priors.get(p), FixedPrior)])
+    num_free_params = _num_free_parameters(results, map_params)
 
-    datas = _flatten_and_join(data)
+    datas = _flatten_joint(data)
 
     map_chi2 = []
     med_chi2 = []

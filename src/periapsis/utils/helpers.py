@@ -10,6 +10,7 @@ from periapsis.utils.solvers import _orbit_coords_nu
 from periapsis.params import flux_parameter
 from periapsis.params.transforms import build_transform_functions, q_f_to_photocenter_factor
 
+
 def _lsq_helper(M,x,err):
     w = 1.0 / err
     x_w = x * w
@@ -641,10 +642,9 @@ def _linear_solution(M, cols, params_dict, data, eta, err):
 
     return solved_params, chi2
 
-
-def wrap_periodic_prior(value,prior):
+def wrap_periodic_value(value,prior):
     """
-    Wrap a periodic parameter value to be within prior bounds.
+    Wrap a periodic value to be within the prior range.
     """
     lower = prior.min
     upper = prior.max
@@ -654,6 +654,7 @@ def wrap_periodic_prior(value,prior):
         return (value - lower) % width + lower
 
     return value
+        
 
 def float_to_scientific_latex_string(value, precision=None):
     """

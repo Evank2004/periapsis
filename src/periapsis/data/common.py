@@ -38,6 +38,11 @@ class SystemData(Data):
             return self.unit_system.get_parameter_dimension('rv')
 
         return self.unit_system.get_parameter_dimension(param_name)
+
+    def _offset_value(self, orbit, name, offset_names):
+        if offset_names is not None and name not in offset_names:
+            return 0.0
+        return _orbit_value(orbit, name, default=0.0)
     
 def _gaussian_log_likelihood(residuals,err,jitter):
     """ Computes the log-likelihood of a Gaussian distribution given residuals, errors, and jitter.
@@ -141,6 +146,35 @@ class _AstrometryDataBase(SystemData):
     def _radial_velocity(self, orbit: Orbit):
         raise NotImplementedError
 
+    def model_prediction(self, orbit: Orbit, offset_names=None):
+        flux_name = flux_parameter(self.band)
+        flux_ratio = orbit.params.get(flux_name) if flux_name is not None else None
+        if self.unit_system.get_parameter_dimension("x") == "angle":
+            x, y = orbit.astrometry_ang(
+                self.t_canonical,
+                self.plxf_x,
+                self.plxf_y,
+                system=self.system,
+                flux_ratio=flux_ratio,
+            )
+        else:
+            x, y = orbit.astrometry(
+                self.t_canonical,
+                self.plxf_x,
+                self.plxf_y,
+                system=self.system,
+                flux_ratio=flux_ratio,
+            )
+
+        if self.instrument is not None:
+            x = x + self._offset_value(
+                orbit, f"astro_{self.instrument}_x_offset", offset_names
+            )
+            y = y + self._offset_value(
+                orbit, f"astro_{self.instrument}_y_offset", offset_names
+            )
+        return x, y
+
 
 class AstrometryData(_AstrometryDataBase):
     """
@@ -180,7 +214,7 @@ class AstrometryData(_AstrometryDataBase):
 
     # FIXME test chi2 method
     def chi2(self, orbit: Orbit,jitter_x=None,jitter_y=None):
-        x_ang, y_ang = orbit.astrometry_ang(self.t_canonical, self.plxf_x, self.plxf_y, system=self.system)
+        x_ang, y_ang = self.model_prediction(orbit)
     
         if jitter_x is not None:
             total_x_ang_err = np.sqrt(self.x_err_ang_canonical**2 + jitter_x**2)
@@ -196,26 +230,10 @@ class AstrometryData(_AstrometryDataBase):
 
     #FIXME test log_likelihood method
     def log_likelihood(self, orbit: Orbit, offset_names=None):
-        flux_name = flux_parameter(self.band)
-        flux_ratio = (
-            orbit.params[flux_name]
-            if flux_name is not None and flux_name in orbit.params
-            else None
-        )
-        x_ang, y_ang = orbit.astrometry_ang(
-            self.t_canonical,
-            self.plxf_x,
-            self.plxf_y,
-            system=self.system,
-            flux_ratio=flux_ratio,
-        )
         offset_names = set() if offset_names is None else set(offset_names)
-        if f"astro_{self.instrument}_x_offset" in offset_names:
-            x_offset = _orbit_value(orbit, f"astro_{self.instrument}_x_offset", default=0.0)
-            x_ang += x_offset
-        if f"astro_{self.instrument}_y_offset" in offset_names:
-            y_offset = _orbit_value(orbit, f"astro_{self.instrument}_y_offset", default=0.0)
-            y_ang += y_offset
+        x_ang, y_ang = self.model_prediction(
+            orbit, offset_names=offset_names
+        )
         residuals_x = self.x_ang_canonical - x_ang
         residuals_y = self.y_ang_canonical - y_ang
 
@@ -249,7 +267,7 @@ class PhysicalAstrometryData(_AstrometryDataBase):
         self.y_err_canonical = self.unit_system.convert_to_canonical("y_err", self.y_err)
 
     def chi2(self, orbit: Orbit,jitter_x=None,jitter_y=None):
-        x, y = orbit.astrometry(self.t_canonical, self.plxf_x, self.plxf_y, system=self.system)
+        x, y = self.model_prediction(orbit)
     
         if jitter_x is not None:
             total_x_err = np.sqrt(self.x_err_canonical**2 + jitter_x**2)
@@ -265,26 +283,8 @@ class PhysicalAstrometryData(_AstrometryDataBase):
 
 
     def log_likelihood(self, orbit: Orbit, offset_names=None):
-            flux_name = flux_parameter(self.band)
-            flux_ratio = (
-                orbit.params[flux_name]
-                if flux_name is not None and flux_name in orbit.params
-                else None
-            )
-            x, y = orbit.astrometry(
-                self.t_canonical,
-                self.plxf_x,
-                self.plxf_y,
-                system=self.system,
-                flux_ratio=flux_ratio,
-            )
             offset_names = set() if offset_names is None else set(offset_names)
-            if f"astro_{self.instrument}_x_offset" in offset_names:
-                x_offset = _orbit_value(orbit, f"astro_{self.instrument}_x_offset", default=0.0)
-                x += x_offset
-            if f"astro_{self.instrument}_y_offset" in offset_names:
-                y_offset = _orbit_value(orbit, f"astro_{self.instrument}_y_offset", default=0.0)
-                y += y_offset
+            x, y = self.model_prediction(orbit, offset_names=offset_names)
             residuals_x = self.x_canonical - x
             residuals_y = self.y_canonical - y
     
@@ -356,7 +356,7 @@ class RadialVelocityData(SystemData):
         return len(self.t)
 
     def chi2(self, orbit: Orbit,jitter=None):
-        vz = orbit.rv(self.t_canonical, system=self.system)
+        vz = self.model_prediction(orbit)
         if jitter is not None:
             total_err = np.sqrt(self.rv_err_canonical**2 + jitter**2)
         else:
@@ -365,11 +365,8 @@ class RadialVelocityData(SystemData):
         return chi2_rv
 
     def log_likelihood(self, orbit: Orbit,offset_names=None):
-        vz = orbit.rv(self.t_canonical, system=self.system)
         offset_names = set() if offset_names is None else set(offset_names)
-        if f"rv_{self.instrument}_offset" in offset_names:
-            rv_offset = _orbit_value(orbit, f"rv_{self.instrument}_offset", default=0.0)
-            vz += rv_offset
+        vz = self.model_prediction(orbit, offset_names=offset_names)
         residuals_rv = self.rv_canonical - vz
 
         jitter_name = (
@@ -383,6 +380,14 @@ class RadialVelocityData(SystemData):
         
         
         return ln_like_rv
+
+    def model_prediction(self, orbit: Orbit, offset_names=None):
+        rv = orbit.rv(self.t_canonical, system=self.system)
+        if self.instrument is not None:
+            rv = rv + self._offset_value(
+                orbit, f"rv_{self.instrument}_offset", offset_names
+            )
+        return rv
 
     def has_astrometry(self) -> bool:
         return False

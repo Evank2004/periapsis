@@ -14,7 +14,7 @@ import emcee
 from typing import Optional, Type
 
 class MCMCLinearFitter(Fitter):
-    def __init__(self, nwalkers, niter, sampled_params=('P', 'e', 'Tp'),linear_params =(),npeaks=3, ref_epoch=None, initial: Optional[Type[InitialGuess]] = None, **priors):
+    def __init__(self, nwalkers, niter, sampled_params=('P', 'e', 'Tp'),linear_params =(),npeaks=1, ref_epoch=None, initial: Optional[Type[InitialGuess]] = None, **priors):
         super().__init__(ref_epoch,**priors)
         self.nwalkers = nwalkers
         self.niter = niter

@@ -9,7 +9,7 @@ import matplotlib.gridspec as gridspec
 from periapsis.prior import FixedPrior
 from scipy.stats import gaussian_kde
 import periapsis.params as par
-from periapsis.utils.helpers import _flatten_and_join, _flatten_joint
+from periapsis.utils.helpers import _flatten_joint
 from periapsis.params.units import CanonicalUnits, normalize_unit
 
 rng_plots = np.random.default_rng(5377)
@@ -41,6 +41,28 @@ def _plot_position(data, values):
 
 def _plot_velocity(data, values):
     return _canonical_to_plot(data, 'rv', values)
+
+
+def _offset_corrected_observations(data, model):
+    prediction = data.model_prediction(model)
+    unshifted_prediction = data.model_prediction(model, offset_names=set())
+
+    if isinstance(data, AstrometryData):
+        return (
+            data.x_ang_canonical - (prediction[0] - unshifted_prediction[0]),
+            data.y_ang_canonical - (prediction[1] - unshifted_prediction[1]),
+        )
+    if isinstance(data, PhysicalAstrometryData):
+        return (
+            data.x_canonical - (prediction[0] - unshifted_prediction[0]),
+            data.y_canonical - (prediction[1] - unshifted_prediction[1]),
+        )
+    if isinstance(data, GaiaData):
+        return data.x_canonical - (prediction - unshifted_prediction)
+    if isinstance(data, RadialVelocityData):
+        return data.rv_canonical - (prediction - unshifted_prediction)
+    raise TypeError(f"Unsupported data type: {type(data).__name__}")
+
 
 def mcmc_autocorrelation_plot(results,savepath=None):
     '''
@@ -418,18 +440,14 @@ def orbit_plot(results, data, savepath=None):
     def _plot_astrometry_data(results,data):
         map_model = Orbit(**results.MAP_params)
         if isinstance(data, AstrometryData):
-            model_alpha, model_delta = map_model.astrometry_ang(
-                data.t_canonical, data.plxf_x, data.plxf_y, system=data.system
-            )
+            model_alpha, model_delta = data.model_prediction(map_model)
             orbit_alpha, orbit_delta = map_model.pure_orbit_ang(data.t_canonical, system=data.system)
             alpha_obs = data.x_ang_canonical - (model_alpha - orbit_alpha)
             delta_obs = data.y_ang_canonical - (model_delta - orbit_delta)
             alpha_err = data.x_err_ang_canonical
             delta_err = data.y_err_ang_canonical
         elif isinstance(data, PhysicalAstrometryData):
-            model_alpha, model_delta = map_model.astrometry(
-                data.t_canonical, data.plxf_x, data.plxf_y, system=data.system
-            )
+            model_alpha, model_delta = data.model_prediction(map_model)
             orbit_alpha, orbit_delta = map_model.pure_orbit(data.t_canonical, system=data.system)
             alpha_obs = data.x_canonical - (model_alpha - orbit_alpha)
             delta_obs = data.y_canonical - (model_delta - orbit_delta)
@@ -594,11 +612,19 @@ def sky_motion_plot(results, data, savepath=None):
             map_model = Orbit(**results.MAP_params)
             med_model = Orbit(**results.median_params)
             if isinstance(data, PhysicalAstrometryData):
-                alpha_map, delta_map = map_model.astrometry(tfold, data.plxf_x, data.plxf_y, system=data.system)
-                alpha_med, delta_med = med_model.astrometry(tfold, data.plxf_x, data.plxf_y, system=data.system)
-            elif isinstance(data, AstrometryData):
-                alpha_map, delta_map = map_model.astrometry_ang(tfold, data.plxf_x, data.plxf_y, system=data.system)
-                alpha_med, delta_med = med_model.astrometry_ang(tfold, data.plxf_x, data.plxf_y, system=data.system)
+                alpha_map, delta_map = map_model.astrometry(
+                    tfold, data.plxf_x, data.plxf_y, system=data.system
+                )
+                alpha_med, delta_med = med_model.astrometry(
+                    tfold, data.plxf_x, data.plxf_y, system=data.system
+                )
+            else:
+                alpha_map, delta_map = map_model.astrometry_ang(
+                    tfold, data.plxf_x, data.plxf_y, system=data.system
+                )
+                alpha_med, delta_med = med_model.astrometry_ang(
+                    tfold, data.plxf_x, data.plxf_y, system=data.system
+                )
             ax.plot(_plot_position(data, alpha_map), _plot_position(data, delta_map), label='MAP Sky Track', color='red', linestyle='-', zorder=3)
             ax.plot(_plot_position(data, alpha_med), _plot_position(data, delta_med), label='Median Sky Track', color='purple', linestyle='-', zorder=3)
 
@@ -609,10 +635,16 @@ def sky_motion_plot(results, data, savepath=None):
             ax.scatter(_plot_position(data, map_plot_dict['ra_sky_data']), _plot_position(data, map_plot_dict['dec_sky_data']), color='k', s=15, zorder=1)
             
         elif isinstance(data, AstrometryData):
-            ax.scatter(_plot_position(data, data.x_ang_canonical), _plot_position(data, data.y_ang_canonical), color='k', s=15, zorder=1)
+            x, y = _offset_corrected_observations(
+                data, Orbit(**results.MAP_params)
+            )
+            ax.scatter(_plot_position(data, x), _plot_position(data, y), color='k', s=15, zorder=1)
 
         elif isinstance(data, PhysicalAstrometryData):
-            ax.scatter(_plot_position(data, data.x_canonical), _plot_position(data, data.y_canonical), color='k', s=15, zorder=1)
+            x, y = _offset_corrected_observations(
+                data, Orbit(**results.MAP_params)
+            )
+            ax.scatter(_plot_position(data, x), _plot_position(data, y), color='k', s=15, zorder=1)
             
 
 
@@ -698,9 +730,7 @@ def astrometry_phase_plot(results, data, plot_datapoints=True, savepath=None):
 
         for d in system_datas:
             if isinstance(d, AstrometryData):
-                model_alpha, model_delta = map_model.astrometry_ang(
-                    d.t_canonical, d.plxf_x, d.plxf_y, system=d.system
-                )
+                model_alpha, model_delta = d.model_prediction(map_model)
                 orbit_alpha, orbit_delta = map_model.pure_orbit_ang(
                     d.t_canonical, system=d.system
                 )
@@ -709,9 +739,7 @@ def astrometry_phase_plot(results, data, plot_datapoints=True, savepath=None):
                 alpha_err = d.x_err_ang_canonical
                 delta_err = d.y_err_ang_canonical
             elif isinstance(d, PhysicalAstrometryData):
-                model_alpha, model_delta = map_model.astrometry(
-                    d.t_canonical, d.plxf_x, d.plxf_y, system=d.system
-                )
+                model_alpha, model_delta = d.model_prediction(map_model)
                 orbit_alpha, orbit_delta = map_model.pure_orbit(
                     d.t_canonical, system=d.system
                 )
@@ -928,8 +956,8 @@ def residuals_plot(results, data, savepath=None):
             map_model = Orbit(**results.MAP_params)
             median_model = Orbit(**results.median_params)
             if isinstance(d, AstrometryData):
-                model_alpha, model_delta = map_model.astrometry_ang(d.t_canonical, d.plxf_x, d.plxf_y, system=d.system)
-                median_alpha, median_delta = median_model.astrometry_ang(d.t_canonical, d.plxf_x, d.plxf_y, system=d.system)
+                model_alpha, model_delta = d.model_prediction(map_model)
+                median_alpha, median_delta = d.model_prediction(median_model)
                 alpha_resids = d.x_ang_canonical - model_alpha
                 delta_resids = d.y_ang_canonical - model_delta
                 median_alpha_resids = d.x_ang_canonical - median_alpha
@@ -937,8 +965,8 @@ def residuals_plot(results, data, savepath=None):
                 alpha_err = d.x_err_ang_canonical
                 delta_err = d.y_err_ang_canonical
             elif isinstance(d, PhysicalAstrometryData):
-                model_alpha, model_delta = map_model.astrometry(d.t_canonical, d.plxf_x, d.plxf_y, system=d.system)
-                median_alpha, median_delta = median_model.astrometry(d.t_canonical, d.plxf_x, d.plxf_y, system=d.system)
+                model_alpha, model_delta = d.model_prediction(map_model)
+                median_alpha, median_delta = d.model_prediction(median_model)
                 alpha_resids = d.x_canonical - model_alpha
                 delta_resids = d.y_canonical - model_delta
                 median_alpha_resids = d.x_canonical - median_alpha
@@ -969,8 +997,8 @@ def residuals_plot(results, data, savepath=None):
             fig, ax = plt.subplots()
             map_model = Orbit(**results.MAP_params)
             median_model = Orbit(**results.median_params)
-            model_rv = map_model.rv(d.t_canonical, system=d.system)
-            median_rv = median_model.rv(d.t_canonical, system=d.system)
+            model_rv = d.model_prediction(map_model)
+            median_rv = d.model_prediction(median_model)
             rv_resids = d.rv_canonical - model_rv
             median_rv_resids = d.rv_canonical - median_rv
             dt_obs = _plot_time(d, d.t_canonical)
@@ -991,8 +1019,8 @@ def residuals_plot(results, data, savepath=None):
             fig, ax = plt.subplots()
             map_model = Orbit(**results.MAP_params)
             median_model = Orbit(**results.median_params)
-            x_model = map_model.gaia_astrometry(d.t_canonical, d.spsi,d.cpsi,d.plx_fac, system=d.system)
-            median_x_model = median_model.gaia_astrometry(d.t_canonical, d.spsi,d.cpsi,d.plx_fac, system=d.system)
+            x_model = d.model_prediction(map_model)
+            median_x_model = d.model_prediction(median_model)
             x_resids = d.x_canonical - x_model
             median_x_resids = d.x_canonical - median_x_model
             dt_obs = _plot_time(d, d.t_canonical)
@@ -1144,9 +1172,10 @@ def rv_fit_plot(results, data, savepath=None):
         Map_fit = Orbit(**results.MAP_params)
         med_fit = Orbit(**results.median_params)
 
-        ax.plot(_plot_time(data, tfold), _plot_velocity(data, Map_fit.rv(tfold,system)), label='MAP Fit', color='red', linestyle='-')
-        ax.plot(_plot_time(data, tfold), _plot_velocity(data, med_fit.rv(tfold,system)), label='Median Fit',color='purple', linestyle='--',alpha=0.7)
-        ax.errorbar(_plot_time(data, data.t_canonical), _plot_velocity(data, data.rv_canonical), yerr=_plot_velocity(data, data.rv_err_canonical), fmt='o', color='k', markersize=4)
+        ax.plot(_plot_time(data, tfold), _plot_velocity(data, Map_fit.rv(tfold, system=system)), label='MAP Fit', color='red', linestyle='-')
+        ax.plot(_plot_time(data, tfold), _plot_velocity(data, med_fit.rv(tfold, system=system)), label='Median Fit',color='purple', linestyle='--',alpha=0.7)
+        rv_centered = _offset_corrected_observations(data, Map_fit)
+        ax.errorbar(_plot_time(data, data.t_canonical), _plot_velocity(data, rv_centered), yerr=_plot_velocity(data, data.rv_err_canonical), fmt='o', color='k', markersize=4)
         
 
     systems = {d.system for d in datas}
@@ -1194,9 +1223,10 @@ def phase_fold_rv_plot(results, data, savepath=None):
         phase_fold = (tfold - map_tp + 0.5 * map_period) / map_period
         sort_map = np.argsort(phase_fold)
 
+        plot_data = system_datas[0]
         ax.plot(
             phase_fold[sort_map],
-            _plot_velocity(system_datas[0], map_model.rv(tfold, system))[sort_map],
+            _plot_velocity(plot_data, map_model.rv(tfold, system))[sort_map],
             label=f'MAP Fit ({system})',
             color='red',
             lw=1.5,
@@ -1205,7 +1235,8 @@ def phase_fold_rv_plot(results, data, savepath=None):
 
         for d in system_datas:
             phase = (d.t_canonical - map_tp + 0.5 * map_period) / map_period % 1
-            ax.errorbar(phase, _plot_velocity(d, d.rv_canonical), yerr=_plot_velocity(d, d.rv_err_canonical), fmt='o', color='k', markersize=4)
+            rv_centered = _offset_corrected_observations(d, map_model)
+            ax.errorbar(phase, _plot_velocity(d, rv_centered), yerr=_plot_velocity(d, d.rv_err_canonical), fmt='o', color='k', markersize=4)
 
     for system in sorted({d.system for d in datas}):
         system_datas = [d for d in datas if d.system == system]
@@ -1258,19 +1289,18 @@ def rv_multi_fit_plot(results,data,Nplot=100,savepath=None):
 
     fig,ax = plt.subplots()
 
-    def _multi_rvs(Nplot,tfold,system):
-        plot_data = next(d for d in datas if d.system == system)
-        
+    def _multi_rvs(Nplot,tfold,plot_data):
         for i in range(len(idx)):
             samp = {name: samps[name][i] for name in param_names}
             model = Orbit(**samp, **fixed_prior_params)
-            ax.plot(_plot_time(plot_data, tfold), _plot_velocity(plot_data, model.rv(tfold,system)), color='tab:blue', alpha=0.3)
+            ax.plot(_plot_time(plot_data, tfold), _plot_velocity(plot_data, model.rv(tfold, system=plot_data.system)), color='tab:blue', alpha=0.3)
 
-        ax.plot(_plot_time(plot_data, tfold), _plot_velocity(plot_data, map_model.rv(tfold,system)), label='MAP Fit', color='red', linestyle='-')
-        ax.plot(_plot_time(plot_data, tfold), _plot_velocity(plot_data, med_model.rv(tfold,system)), label='Median Fit', color='purple', linestyle='--', alpha=0.7)
+        ax.plot(_plot_time(plot_data, tfold), _plot_velocity(plot_data, map_model.rv(tfold, system=plot_data.system)), label='MAP Fit', color='red', linestyle='-')
+        ax.plot(_plot_time(plot_data, tfold), _plot_velocity(plot_data, med_model.rv(tfold, system=plot_data.system)), label='Median Fit', color='purple', linestyle='--', alpha=0.7)
 
     def _plot_data(data):
-        ax.errorbar(_plot_time(data, data.t_canonical), _plot_velocity(data, data.rv_canonical), yerr=_plot_velocity(data, data.rv_err_canonical), fmt='o', color='k', markersize=4)
+        rv_centered = _offset_corrected_observations(data, map_model)
+        ax.errorbar(_plot_time(data, data.t_canonical), _plot_velocity(data, rv_centered), yerr=_plot_velocity(data, data.rv_err_canonical), fmt='o', color='k', markersize=4)
 
     systems = {d.system for d in datas}
     t_min = []
@@ -1282,7 +1312,7 @@ def rv_multi_fit_plot(results,data,Nplot=100,savepath=None):
         t_max.append(np.max(d.t_canonical))
     tfold = np.linspace(np.min(t_min), np.max(t_max), 1000)
     for d in datas:
-        _multi_rvs(Nplot,tfold,d.system)
+        _multi_rvs(Nplot,tfold,d)
         _plot_data(d)
 
     ax.set_xlabel(f'Time [{_plot_unit(datas[0], "t")}]')
@@ -1333,8 +1363,7 @@ def multi_phase_plot(results,data,Nplot=100,savepath=None):
 
     fig, ax = plt.subplots()
 
-    def _multi_phase(Nplot, system):
-        plot_data = next(d for d in datas if d.system == system)
+    def _multi_phase(Nplot, plot_data):
         for i in range(len(idx)):
             samp = {name: samps[name][i] for name in param_names}
             model = Orbit(**samp, **fixed_prior_params)
@@ -1342,11 +1371,11 @@ def multi_phase_plot(results,data,Nplot=100,savepath=None):
             Tp_samp = model['Tp']
             tfold_samp = np.linspace(Tp_samp - 0.5*P_samp, Tp_samp + 0.5*P_samp, 10000)
             phase_fold_samp = (tfold_samp - Tp_samp + 0.5*P_samp) / P_samp
-            rv_samp = model.rv(tfold_samp, system)
+            rv_samp = model.rv(tfold_samp, system=plot_data.system)
             ax.plot(phase_fold_samp, _plot_velocity(plot_data, rv_samp), color='tab:blue', alpha=0.3)
 
 
-    def _map_median_phase(system):
+    def _map_median_phase(plot_data):
         P_map = map_model['P']
         Tp_map = map_model['Tp']
         P_med = med_model['P']
@@ -1354,13 +1383,12 @@ def multi_phase_plot(results,data,Nplot=100,savepath=None):
 
         tfold_map = np.linspace(Tp_map - 0.5*P_map, Tp_map + 0.5*P_map, 10000)
         phase_fold_map = (tfold_map - Tp_map + 0.5*P_map) / P_map
-        rv_map = map_model.rv(tfold_map, system)
+        rv_map = map_model.rv(tfold_map, system=plot_data.system)
 
         tfold_med = np.linspace(Tp_med - 0.5*P_med, Tp_med + 0.5*P_med, 10000)
         phase_fold_med = (tfold_med - Tp_med + 0.5*P_med) / P_med
-        rv_med = med_model.rv(tfold_med, system)
+        rv_med = med_model.rv(tfold_med, system=plot_data.system)
 
-        plot_data = next(d for d in datas if d.system == system)
         ax.plot(phase_fold_map, _plot_velocity(plot_data, rv_map), label='MAP Fit', color='red', lw=1.5, linestyle='-')
         ax.plot(phase_fold_med, _plot_velocity(plot_data, rv_med), label='Median Fit', color='purple', lw=1.5, linestyle='--', alpha=0.7)
 
@@ -1368,13 +1396,14 @@ def multi_phase_plot(results,data,Nplot=100,savepath=None):
         P = map_model['P']
         Tp = map_model['Tp']
         phase = (data.t_canonical - Tp + 0.5*P) / P % 1
-        ax.errorbar(phase, _plot_velocity(data, data.rv_canonical), yerr=_plot_velocity(data, data.rv_err_canonical), fmt='o', color='k', markersize=4)
+        rv_centered = _offset_corrected_observations(data, map_model)
+        ax.errorbar(phase, _plot_velocity(data, rv_centered), yerr=_plot_velocity(data, data.rv_err_canonical), fmt='o', color='k', markersize=4)
 
     systems = {d.system for d in datas}
     for system in sorted(systems):
         system_datas = [d for d in datas if d.system == system]
-        _multi_phase(Nplot, system)
-        _map_median_phase(system)
+        _multi_phase(Nplot, system_datas[0])
+        _map_median_phase(system_datas[0])
         for d in system_datas:
             _plot_data(d)
 

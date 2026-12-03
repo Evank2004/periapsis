@@ -8,7 +8,9 @@ from periapsis.data.common import AstrometryData, RadialVelocityData
 from periapsis.data.gaia import GaiaData
 from periapsis.data.joint_data import JointData
 from periapsis.fitting.results import FitResults
+from periapsis.model.orbit import Orbit
 from periapsis.plotting.plots import (
+    _plot_velocity,
     astrometry_phase_plot,
     orbit_plot,
     phase_fold_rv_plot,
@@ -215,6 +217,49 @@ def test_rv_fit_plot_uses_declared_time_and_velocity_units():
 
     assert "d" in fig.axes[0].get_xlabel()
     assert "km / s" in fig.axes[0].get_ylabel()
+    plt.close(fig)
+
+
+def test_rv_fit_plot_includes_instrument_offset():
+    params = {
+        "P": 10.0,
+        "e": 0.1,
+        "Tp": 1.0,
+        "K": 5.0,
+        "omega": 0.2,
+        "gamma": 0.0,
+        "rv_HARPS_offset": 2.0,
+    }
+    results = FitResults(
+        MAP_params=params,
+        median_params=params,
+        priors={},
+        param_names=set(params),
+    )
+    model = Orbit(**params)
+    times = np.array([0.0, 5.0, 10.0])
+    data = RadialVelocityData(
+        t=times,
+        rv=model.rv(times, system="relative") + 2.0,
+        rv_err=[1.0, 1.0, 1.0],
+        system="relative",
+        instrument="HARPS",
+        units=RV_UNITS,
+    )
+
+    fig = rv_fit_plot(results, data)
+
+    plot_times = data.unit_system.convert_to_canonical(
+        "t", fig.axes[0].lines[0].get_xdata()
+    )
+    expected = _plot_velocity(data, model.rv(plot_times, system="relative"))
+    np.testing.assert_allclose(fig.axes[0].lines[0].get_ydata(), expected)
+
+    plotted_observations = fig.axes[0].containers[0].lines[0].get_ydata()
+    expected_observations = _plot_velocity(
+        data, model.rv(data.t_canonical, system="relative")
+    )
+    np.testing.assert_allclose(plotted_observations, expected_observations)
     plt.close(fig)
 
 

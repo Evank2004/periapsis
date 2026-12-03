@@ -1,4 +1,4 @@
-from .common import SystemData,_orbit_value, _gaussian_log_likelihood
+from .common import SystemData, _gaussian_log_likelihood
 from periapsis.model.orbit import Orbit
 from periapsis.utils.solvers import solve_kepler
 from typing import Mapping, Any, Optional
@@ -59,7 +59,7 @@ class GaiaData(SystemData):
 
 
     def chi2(self, orbit: Orbit,jitter=None):
-        model_x = orbit.gaia_astrometry(self.t_canonical,self.spsi,self.cpsi,self.plx_fac,system=self.system)
+        model_x = self.model_prediction(orbit)
         if jitter is not None:
             total_err = np.sqrt(self.err_canonical**2 + jitter**2)
         else:
@@ -69,10 +69,7 @@ class GaiaData(SystemData):
 
     def log_likelihood(self, orbit: Orbit,offset_names=None):
         offset_names = set() if offset_names is None else set(offset_names)
-        model_x = orbit.gaia_astrometry(self.t_canonical,self.spsi,self.cpsi,self.plx_fac,system=self.system)
-        if f"astro_{self.instrument}_offset" in offset_names:
-            x_offset = _orbit_value(orbit, f"astro_{self.instrument}_offset", default=0.0)
-            model_x += x_offset
+        model_x = self.model_prediction(orbit, offset_names=offset_names)
 
         residuals = self.x_canonical - model_x
 
@@ -88,6 +85,18 @@ class GaiaData(SystemData):
         ln_like = _gaussian_log_likelihood(residuals, self.err_canonical, jitter)
         return ln_like
 
+    def model_prediction(self, orbit: Orbit, offset_names=None):
+        model_x = orbit.gaia_astrometry(
+            self.t_canonical,
+            self.spsi,
+            self.cpsi,
+            self.plx_fac,
+            system=self.system,
+        )
+        return model_x + self._offset_value(
+            orbit, f"astro_{self.instrument}_offset", offset_names
+        )
+
     def has_astrometry(self) -> bool:
         return True
 
@@ -101,7 +110,7 @@ class GaiaData(SystemData):
     def _astrometry(self, orbit: Orbit):
         system = getattr(self, 'system', None)
         params = orbit.derived_params
-        model_x = orbit.gaia_astrometry(self.t_canonical,self.spsi,self.cpsi,self.plx_fac,self.system)
+        model_x = self.model_prediction(orbit)
 
         #smooth orbit for plotting
         t_smooth = np.linspace(np.min(self.t_canonical),np.max(self.t_canonical),1000)

@@ -405,12 +405,21 @@ class UnitSystem:
             return "dimensionless"
         if "rv" in param_name and "jitter" in param_name:
             return "velocity"
+        if param_name.startswith("rv_") and param_name.endswith("_offset"):
+            return "velocity"
         if "astro" in param_name and "jitter" in param_name:
             if self.astrometry_dimension == "length":
                 return "length"
             elif self.astrometry_dimension == "angle":
                 return "angle"
-        # if param_name in par.ang_parameters:
+        if param_name.startswith("astro_") and param_name.endswith("_offset"):
+            if self.astrometry_dimension == "length":
+                return "length"
+            elif self.astrometry_dimension == "angle":
+                return "angle"
+        if param_name.startswith("f_"):
+            return "dimensionless"
+         # if param_name in par.ang_parameters:
         #     return self.astrometry_dimension or "length"
         if param_name in _DATA_DIMENSIONS:
             return _DATA_DIMENSIONS[param_name]

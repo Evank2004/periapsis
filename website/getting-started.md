@@ -55,7 +55,7 @@ results = fitter.fit(data, rng=np.random.default_rng(0))
 
 results # displays a table of parameter results in a notebook
 p.all_stats(results, data)         # goodness of fit, intervals, significance
-p.corner_plot(results)             # posterior distributions
+p.all_plots(results,data)              # All plots periapisis offers 
 ```
 
 You only gave priors for the three *non-linear* parameters (`P`, `e`,
@@ -94,7 +94,7 @@ fitter = p.UltranestLinearFitter(
 results = fitter.fit(data, rng=np.random.default_rng(0))
 stats, fit_summary = p.all_stats(results, data)
 
-p.all_plots(results, data) # All plots offered 
+p.all_plots(results, data) 
 ```
 
 <div class="callout warn" markdown="1">

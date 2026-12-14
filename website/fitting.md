@@ -156,9 +156,8 @@ results = fitter.fit(data, rng=np.random.default_rng(0))
 sampled parameters) and `niter` the number of steps each takes.
 `sample_params` lists the parameters that are sampled, and every one
 needs a prior, directly or through a parameter it can be converted from.
-Pass a `multiprocessing` pool to `pool` to parallelize.
 
-For MCMC, `fit()` takes a random-number generator (`rng`) so results are
+`fit()` takes a random-number generator (`rng`) so results are
 reproducible. Choose a different initial-guess class with the
 `initial` argument when creating the fitter.
 

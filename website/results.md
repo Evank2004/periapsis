@@ -93,13 +93,13 @@ p.multi_orbit_plot(results, data, Nplot=100)   # many posterior draws overlaid
 | `orbit_plot`, `sky_motion_plot`, `multi_orbit_plot`                       | The orbit and path of the star on the sky.                                                                          |
 | `mcmc_autocorrelation_plot`, `ess_distribution_plot`                      | MCMC convergence (emcee only).                                                                                      |
 | `prior_dist_plot`, `prior_histogram_2d`, `prior_conditional_histogram_2d` | What your priors imply for each parameter, before seeing the data. Use them to check that your priors are sensible. |
-| `rv_fit_plot`, `phase_fold_rv_plot`                                       | Radial-velocity data and the fitted model over time or orbital phase.                                               |
-| `rv_multi_fit_plot`, `multi_phase_plot`                                   | Posterior draws overlaid with the MAP and median radial-velocity fits, over time or orbital phase.                  |
+| `rv_fit_plot`, `phase_fold_rv_plot`                                       | Radial velocity data and the fitted model over time or orbital phase.                                               |
+| `rv_multi_fit_plot`, `multi_phase_plot`                                   | Posterior draws overlaid with the MAP and median radial velocity fits, over time or orbital phase.                  |
 | `astrometry_phase_plot`, `residuals_plot`                                 | Astrometric residuals by orbital phase, or residuals over time for the available data.                              |
 
 </div>
 
-Radial-velocity plots and `astrometry_phase_plot` are available from
+Radial velocity plots and `astrometry_phase_plot` are available from
 `periapsis.plotting`. `all_plots` calls the applicable fit and residual
 plots for you.
 

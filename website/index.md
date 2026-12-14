@@ -8,7 +8,7 @@
 </p>
 </div>
 
-**Current release:** `1.0.1` · **Python:** `3.11+`
+**Current release:** `1.0.2` · **Python:** `3.11+`
 
 ## Citations
 

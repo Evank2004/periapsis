@@ -55,7 +55,7 @@ Combines any number of data sets into a single likelihood. Units for time, posit
 `instrument_offsets=True` allows fitting a constant offset between instruments
 (see [Jitter, offsets & trends](fitting.md#nuisance)). Instrument labels must be specified to fit instrument offsets and instrument specific jitter. If both bodies are
 observed, include one data set for each (`system=1` and `system=2`).
-You can set separate reference instruments for radial-velocity and
+You can set separate reference instruments for radial velocity and
 astrometry offsets. Each data set must be labeled with its instrument;
 for example, `instrument="HST"` on astrometry and `instrument="HARPS"`
-on radial-velocity data.
+on radial velocity data.

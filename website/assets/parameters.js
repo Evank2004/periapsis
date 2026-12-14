@@ -248,7 +248,7 @@ const PARAMETERS = [
     unit: UNIT.rad,
     summary: "The direction of the orbital node in the reference plane, defined modulo π.",
     does:
-      "Rotates the orbit around the reference-plane normal. For a sky-plane reference, it changes the orientation on the sky but not the radial-velocity curve, so radial velocities alone cannot constrain it. " +
+      "Rotates the orbit around the reference-plane normal. For a sky-plane reference, it changes the orientation on the sky but not the radial velocity curve, so radial velocities alone cannot constrain it. " +
       "Omega is the node angle in [0, π]; use Omega_asc when you need to identify the ascending node over [0, 2π].",
     prior: "Uniform(0, π).",
     example: "Omega1=p.UniformPrior(0, np.pi)",

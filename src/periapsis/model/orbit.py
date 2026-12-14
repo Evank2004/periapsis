@@ -275,7 +275,7 @@ class Orbit():
 
 
 
-    def gaia_astrometry(self, t,spsi,cpsi,par_factor, system=None):
+    def gaia_astrometry(self, t,spsi,cpsi,par_factor, system=None, flux_ratio=None):
         """
         Computes astrometric position of orbit at time(s) t for Gaia data
         """
@@ -291,9 +291,23 @@ class Orbit():
         
         wss = self._wss(t, spsi, cpsi, par_factor, system)
 
-        wk = ((self.derived_params[par.ang(par.system(par.B, system))]*X + self.derived_params[par.ang(par.system(par.G, system))]*Y)*spsi
-              + (self.derived_params[par.ang(par.system(par.A, system))]*X + self.derived_params[par.ang(par.system(par.F, system))]*Y)*cpsi)
+        wk = (
+            (
+                self.derived_params[par.ang(par.system(par.B, system))] * X
+                + self.derived_params[par.ang(par.system(par.G, system))] * Y
+            ) * spsi
+            + (
+                self.derived_params[par.ang(par.system(par.A, system))] * X
+                + self.derived_params[par.ang(par.system(par.F, system))] * Y
+            ) * cpsi
+        )
 
+        if flux_ratio is not None:
+            self._ensure_derived_params({par.q})
+            factor = q_f_to_photocenter_factor(
+                self.derived_params[par.q], flux_ratio, system
+            )
+            wk = factor * wk
         return wss + wk
 
     def _wss(self, t, spsi, cpsi, par_factor, system):

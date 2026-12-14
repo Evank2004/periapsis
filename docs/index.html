@@ -1,28 +1,26 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>periapsis documentation</title>
+  <title>periapsis</title>
   <meta name="description"
-    content="Documentation for periapsis, an open-source Python package for fitting Keplerian orbits to astrometry and radial velocity data with Bayesian inference.">
-  <link rel="icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='14' ry='8' fill='none' stroke='%23ffb454' stroke-width='2' transform='rotate(-25 16 16)'/%3E%3Ccircle cx='9' cy='19' r='3' fill='%23ffb454'/%3E%3C/svg%3E">
+    content="Documentation for periapsis, an open-source Python package for fitting orbits to astrometry and radial velocity data.">
+  <link rel="icon" href="./favicon.svg">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet">
   <link
     href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link href="docs.css" rel="stylesheet">
+  <link href="./docs.css" rel="stylesheet">
 </head>
 
-<body>
-
+<body data-root=".">
   <header class="topbar">
     <button class="icon-btn" id="menuBtn" aria-label="Menu"><i class="bi bi-list"></i></button>
-    <a class="brand" href="#introduction">
+    <a class="brand" href="./">
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
         <ellipse cx="16" cy="16" rx="14" ry="8" fill="none" stroke="currentColor" stroke-width="2"
           transform="rotate(-25 16 16)" style="color:var(--accent)" />
@@ -31,7 +29,7 @@
       </svg>
       periapsis
     </a>
-    <span class="badge-ver">v0.99</span>
+    <span class="badge-ver">v1.0.1</span>
     <div class="spacer"></div>
     <div class="search-wrap">
       <i class="bi bi-search"></i>
@@ -47,1071 +45,123 @@
 
   <div class="layout">
     <nav class="sidebar" id="sidebar" aria-label="Documentation">
-      <h6>Getting started</h6>
-      <a href="#introduction">Introduction</a>
-      <a href="#installation">Installation</a>
-      <a href="#quick-start">Quick start</a>
-      <h6>Concepts</h6>
-      <a href="#how-it-works">How it works</a>
-      <a href="#conventions">Units &amp; conventions</a>
-      <h6>Building a fit</h6>
-      <a href="#data">Data</a>
-      <a href="#priors">Priors</a>
-      <a href="#parameters">Parameters</a>
-      <a href="#fitters">Fitters</a>
-      <a href="#nuisance">Jitter, offsets &amp; trends</a>
-      <h6>After the fit</h6>
-      <a href="#results">Results &amp; diagnostics</a>
-      <a href="#plots">Plots</a>
-      <a href="#orbit">Orbit model</a>
-      <h6>Reference</h6>
-      <a href="#troubleshooting">Troubleshooting</a>
-      <a href="#glossary">Glossary</a>
-      <a href="#citing">Citing &amp; credits</a>
+      <h6>Welcome</h6>
+<a href="./" class="active" aria-current="page">Introduction</a>
+<h6>Getting started</h6>
+<a href="./getting-started/">Install and quick start</a>
+<a href="./concepts/">How it works</a>
+<h6>Building a fit</h6>
+<a href="./data/">Data</a>
+<a href="./fitting/">Fitting</a>
+<a href="./parameters/">Parameters</a>
+<h6>After the fit</h6>
+<a href="./results/">Results and plots</a>
+<a href="./orbit/">Orbit model</a>
+<h6>Examples</h6>
+<a href="./examples/">Examples</a>
+<h6>Reference</h6>
+<a href="./reference/">Reference</a>
     </nav>
-
-    <aside class="toc" id="toc" aria-label="On this page"></aside>
-
+    <aside class="toc" id="toc" aria-label="On this page">
+      <h6>On this page</h6>
+<a class="level-2" href="#citations">Citations</a>
+<a class="level-2" href="#what-periapsis-does">What periapsis does</a>
+<a class="level-2" href="#features">Features</a>
+<a class="level-2" href="#explore-an-orbit">Explore an orbit</a>
+    </aside>
     <main>
       <div class="content">
+        <section id="page-index">
+          <h1 id="periapsis">periapsis</h1>
+<div class="hero">
+<div class="eyebrow">Python package · Open source · MIT license</div>
 
-        <!-- ===================== INTRODUCTION ===================== -->
-        <section id="introduction">
-          <div class="hero">
-            <div class="eyebrow">Python package &middot; Open source &middot; MIT</div>
-            <h1>periapsis</h1>
-            <p class="lead">
-              Fit orbits to the motion of stars. Give periapsis measurements of a star's position on the sky, its
-              velocity along our line of sight, or both,
-              and it returns the full range of orbits that are consistent with those data.
-            </p>
-            <a class="btn-a" href="#quick-start">Quick start</a>
-            <a class="btn-a ghost" href="#parameters">Parameter reference</a>
-            <a class="btn-a ghost" href="https://github.com/Evank2004/periapsis" target="_blank" rel="noopener"><i
-                class="bi bi-github"></i> GitHub</a>
-          </div>
+<p class="lead">
+<code>periapsis</code> fits Keplerian orbits to 2D astrometry, Gaia one-dimensional scan  astrometry, and radial velocity measurements, individually or jointly.  
+</p>
+</div>
 
-          <h2>Introduction</h2>
-          <p>
-            When two objects orbit each other, a star with an invisible companion for example, the visible star traces a
-            small ellipse on the sky and its velocity along our line of sight rises and falls
-            in a regular pattern. Measuring those two signals tells us how heavy the companion is, how big the orbit is
-            and how long it takes. That is how stellar-mass black holes have been found
-            lurking in binary systems.
-          </p>
-          <p>
-            periapsis does this fitting using <strong>Bayesian inference</strong>. Instead of returning one best-fit
-            orbit, it returns a <em>posterior distribution</em>: every orbit that is plausible given the data, weighted
-            by how
-            plausible it is. That means honest uncertainties on every parameter, including the ones that are hard to
-            measure.
-          </p>
+<p><strong>Current release:</strong> <code>1.0.1</code> · <strong>Python:</strong> <code>3.11+</code></p>
+<h2 id="citations">Citations</h2>
+<p>If you use <code>periapsis</code>, please cite <a href="https://scixplorer.org/abs/2026arXiv261134753K/abstract">our paper</a>, E. Kerr, et al. (2026):</p>
+<pre><code class="language-bibtex">@ARTICLE{2026arXiv261134753K,
+       author = {{Kerr}, Evan and {Whitaker}, Matthew and {Seth}, Anil and {Strader}, Jay and {H{\&quot;a}berle}, Maximilian and {Kamann}, Sebastian},
+        title = &quot;{periapsis: A Comprehensive Orbital Fitting Package}&quot;,
+      journal = {arXiv e-prints},
+     keywords = {Solar and Stellar Astrophysics, Earth and Planetary Astrophysics, Instrumentation and Methods for Astrophysics},
+         year = 2026,
+        month = nov,
+          eid = {arXiv:2611.34753},
+        pages = {arXiv:2611.34753},
+          doi = {10.48550/arXiv.2611.34753},
+archivePrefix = {arXiv},
+       eprint = {2611.34753},
+ primaryClass = {astro-ph.SR},
+       adsurl = {https://scixplorer.org/abs/2026arXiv261134753K},
+      adsnote = {Provided by the SAO/NASA Astrophysics Data System}
+}
+</code></pre>
+<h2 id="what-periapsis-does">What periapsis does</h2>
+<p>In a binary system, a visible star moves across the sky and toward or away from us as it orbits its companion. Astrometric and radial velocity measurements track these motions; together, they can constrain the companion's mass, the orbit's size, and its period.</p>
+<p><code>periapsis</code> combines these observations with prior information using Bayesian inference. Rather than returning only one best-fit orbital solution, it returns a posterior distribution of plausible parameter values, including their uncertainties and correlations. </p>
+<div class="card-grid">
+  <a class="tile" href="getting-started/"><i class="bi bi-lightning-charge"></i><b>Get started</b><span>Install periapsis and fit your first set of data.</span></a>
+  <a class="tile" href="concepts/"><i class="bi bi-diagram-3"></i><b>How it works</b><span>See how an orbit maps to sky positions and velocity.</span></a>
+  <a class="tile" href="data/"><i class="bi bi-table"></i><b>Build a fit</b><span>Prepare data, choose priors and select a fitter.</span></a>
+  <a class="tile" href="examples/"><i class="bi bi-journal-code"></i><b>Explore examples</b><span>Browse research notebooks and their source data.</span></a>
+</div>
 
-          <div class="card-grid">
-            <a class="tile" href="#quick-start"><i class="bi bi-lightning-charge"></i><b>Fit in 15 lines</b><span>From a
-                table of measurements to an orbit.</span></a>
-            <a class="tile" href="#parameters"><i class="bi bi-sliders"></i><b>Parameter reference</b><span>What every
-                parameter is, and what it does to the orbit.</span></a>
-            <a class="tile" href="#fitters"><i class="bi bi-cpu"></i><b>Choose a fitter</b><span>MCMC or nested
-                sampling, full or linearized.</span></a>
-            <a class="tile" href="#results"><i class="bi bi-graph-up"></i><b>Interpret results</b><span>Statistics,
-                convergence checks and plots.</span></a>
-          </div>
+<h2 id="features">Features</h2>
+<ul>
+<li>Fit astrometry, Gaia one-dimensional scan data, radial velocities, or joint combinations.</li>
+<li>Sample with <code>emcee</code> Markov chain Monte Carlo or UltraNest nested sampling.</li>
+<li>Choose from multiple orbital parameterizations and convert between them.</li>
+<li>Model jitter, instrument offsets, flux ratios, proper-motion trends and velocity trends.</li>
+<li>Inspect posterior summaries, convergence diagnostics, goodness-of-fit statistics and plots.</li>
+</ul>
+<h2 id="explore-an-orbit">Explore an orbit</h2>
+<p>Change the orbital elements and see how the orbit looks on the sky and in
+radial velocity. North is up and East is left in the sky view. The red dot
+follows the star, the accent-colored marker shows periapsis, and the dashed
+line marks where the orbit crosses the sky plane.</p>
+<div class="playground" id="playground">
+<div class="pg-grid">
+<div><canvas aria-label="Orbit on the sky" id="pgSky"></canvas>
+<div class="pg-cap">On the sky</div>
+</div>
+<div><canvas aria-label="Radial velocity curve" id="pgRv"></canvas>
+<div class="pg-cap">Radial velocity over one period</div>
+</div>
+</div>
+<div class="pg-controls">
+<div><label for="pg-e">Eccentricity <b id="pg-e-v"></b></label><input id="pg-e" max="0.95" min="0" step="0.01" type="range" value="0.5"/></div>
+<div><label for="pg-inc">Inclination <b id="pg-inc-v"></b></label><input id="pg-inc" max="90" min="0" step="1" type="range" value="60"/></div>
+<div><label for="pg-om">Argument of periapsis ω <b id="pg-om-v"></b></label><input id="pg-om" max="360" min="0" step="1" type="range" value="40"/></div>
+<div><label for="pg-Om">Longitude of node Ω <b id="pg-Om-v"></b></label><input id="pg-Om" max="360" min="0" step="1" value="30" type="range"/></div>
+<div><label for="pg-phase">Orbital phase <b id="pg-phase-v"></b></label><input id="pg-phase" max="1" min="0" step="0.005" type="range" value="0"/></div>
+<div class="d-flex align-items-end"><button class="chip" id="pgPlay" type="button">Pause</button></div>
+</div>
+</div>
 
-          <h3>What it can do</h3>
-          <ul>
-            <li>Fit <strong>astrometry</strong> (positions on the sky), <strong>Gaia</strong> one-dimensional scan data,
-              <strong>radial velocities</strong>, or any joint combination.</li>
-            <li>Sample with <strong>emcee</strong> (MCMC) or <strong>UltraNest</strong> (nested sampling).</li>
-            <li>Choose among dozens of parameterizations and convert between them automatically.</li>
-            <li>Model jitter, instrument offsets, flux ratios, proper-motion and velocity trends.</li>
-            <li>Provide ready-made convergence diagnostics, goodness-of-fit statistics and plots.</li>
-          </ul>
-
-          <div class="callout">
-            <span class="t">New to orbital fitting?</span>
-            Start with <a href="#how-it-works">How it works</a>, which includes an interactive orbit you can play with,
-            then read the <a href="#parameters">parameter reference</a>.
-            Unfamiliar words are explained in the <a href="#glossary">glossary</a>.
-          </div>
+<div class="callout tip">
+<p><span class="t">Things to notice</span> Set the inclination to 0°
+(face-on): the radial velocity curve goes flat, because the star never
+moves toward or away from us. Change Ω: the orbit spins on the sky but
+the velocity curve does not change at all. That is why radial velocities
+alone can't determine Ω or the inclination.</p>
+</div>
+<p>Want the model details and data conventions? See <a href="./concepts/">How it works</a>.</p>
+<p>For detailed definitions, see the <a href="./parameters/">parameter reference</a>. For terms used in orbital fitting, see the <a href="./reference/#glossary">glossary</a>. For a detailed description of the methods, see <a href="https://arxiv.org/abs/2611.34753">the periapsis paper</a>.</p>
         </section>
-
-        <!-- ===================== INSTALLATION ===================== -->
-        <section id="installation">
-          <h2>Installation</h2>
-          <p>periapsis requires Python 3.9 or newer.</p>
-          <pre><code class="language-bash">pip install periapsis</code></pre>
-          <p>This also installs its dependencies: <code>numpy</code>, <code>scipy</code>, <code>astropy</code>,
-            <code>matplotlib</code>, <code>corner</code>, <code>emcee</code> and <code>ultranest</code>.</p>
-
-          <h3>From source</h3>
-          <pre><code class="language-bash">git clone https://github.com/Evank2004/periapsis
-cd periapsis
-pip install -e .</code></pre>
-          <p>The usual convention is to import it as <code>p</code>:</p>
-          <pre><code class="language-python">import periapsis as p</code></pre>
-        </section>
-
-        <!-- ===================== QUICK START ===================== -->
-        <section id="quick-start">
-          <h2>Quick start</h2>
-          <p>
-            The shortest path to an orbit: radial velocity measurements of one star, fit with the linearized
-            nested-sampling fitter.
-            You supply three arrays: observation times, velocities and velocity uncertainties.
-          </p>
-
-          <pre><code class="language-python">import numpy as np
-import periapsis as p
-
-# your measurements (here: times in years, velocities in km/s)
-t, rv, rv_err = np.loadtxt("my_star.txt", unpack=True)
-
-data = p.RadialVelocityData(
-    t, rv, rv_err,
-    units={"t": "yr", "rv": "km/s", "rv_err": "km/s"},
-    system=1,                      # these velocities belong to body 1
-)
-
-fitter = p.UltranestLinearFitter(
-    P=p.LogUniformPrior(1, 100),   # period, in years (the unit of t)
-    e=p.UniformPrior(0, 0.99),     # eccentricity
-    Tp=p.UniformPrior(-10, 30),    # time of periapsis, in years
-)
-
-results = fitter.fit(data, quiet=True)
-
-print(results.median_params)       # best estimate of every parameter
-p.all_stats(results, data)         # goodness of fit, intervals, significance
-p.corner_plot(results)             # posterior distributions</code></pre>
-
-          <p>
-            You only gave priors for the three <em>non-linear</em> parameters (<code>P</code>, <code>e</code>,
-            <code>Tp</code>). periapsis solved for the rest (<code>gamma</code>, and the velocity constants
-            <code>h1</code> and <code>c1</code> that encode the amplitude and orientation) analytically
-            at every step. See <a href="#how-it-works">How it works</a> for why that is a good idea.
-          </p>
-
-          <h3>Joint astrometry and radial velocity</h3>
-          <p>
-            Combine data sets in a <code>JointData</code>. Here the astrometry is in milliarcseconds, so periapsis needs
-            a distance to turn angular sizes into physical ones. That connects the sky orbit to the velocities.
-          </p>
-          <pre><code class="language-python">data = p.JointData([
-    p.AstrometryData(
-        t_astro, x, y, x_err, y_err,
-        plxf_x=plx_factor_x, plxf_y=plx_factor_y,   # parallax factors (optional)
-        units={"t": "yr", "x": "mas", "y": "mas", "x_err": "mas", "y_err": "mas"},
-        system=1,
-    ),
-    p.RadialVelocityData(
-        t_rv, rv, rv_err,
-        units={"t": "yr", "rv": "km/s", "rv_err": "km/s"},
-        system=1,
-    ),
-])
-
-fitter = p.UltranestLinearFitter(
-    P=p.LogUniformPrior(1, 50),
-    e=p.UniformPrior(0, 0.99),
-    Tp=p.UniformPrior(-2, 8),
-    distance=p.FixedPrior(1000.0),    # parsecs
-)
-results = fitter.fit(data, quiet=True)
-stats, fit_summary = p.all_stats(results, data)</code></pre>
-          <div class="callout warn">
-            <span class="t">Heads up</span>
-            Time <code>t</code> must use the same unit in every data set inside a <code>JointData</code>.
-            Priors are always written in the units of your data, so a period prior of <code>(1, 50)</code> means 1 to 50
-            years here.
-          </div>
-        </section>
-
-        <!-- ===================== HOW IT WORKS ===================== -->
-        <section id="how-it-works">
-          <h2>How it works</h2>
-          <h3>The physics in one paragraph</h3>
-          <p>
-            Two bodies bound by gravity each follow an ellipse around their shared center of mass. The ellipse is fully
-            described by a handful of numbers, the orbital elements:
-            its size, shape, tilt, orientation, and the timing of the orbit. Because we view the orbit from far away at
-            some angle, we see it projected: as a squashed ellipse on the sky, and as a wave in the
-            velocity along our line of sight. Fitting an orbit means finding the elements for which these two
-            projections match your data.
-          </p>
-
-          <h3>Try it yourself</h3>
-          <p>
-            Drag the sliders to see how the elements change what an observer would measure. The left panel is the orbit
-            as seen on the sky (North up, East left); the right panel is the radial velocity
-            curve for the same orbit. The red dot is the star, the gold dot marks periapsis, and the dashed line is
-            where the orbit crosses the sky plane.
-          </p>
-          <div class="playground" id="playground">
-            <div class="pg-grid">
-              <div><canvas id="pgSky" aria-label="Orbit on the sky"></canvas>
-                <div class="pg-cap">On the sky</div>
-              </div>
-              <div><canvas id="pgRv" aria-label="Radial velocity curve"></canvas>
-                <div class="pg-cap">Radial velocity over one period</div>
-              </div>
-            </div>
-            <div class="pg-controls">
-              <div><label for="pg-e">Eccentricity <b id="pg-e-v"></b></label><input type="range" id="pg-e" min="0"
-                  max="0.95" step="0.01" value="0.5"></div>
-              <div><label for="pg-inc">Inclination <b id="pg-inc-v"></b></label><input type="range" id="pg-inc" min="0"
-                  max="90" step="1" value="60"></div>
-              <div><label for="pg-om">Argument of periapsis ω <b id="pg-om-v"></b></label><input type="range" id="pg-om"
-                  min="0" max="360" step="1" value="40"></div>
-              <div><label for="pg-Om">Longitude of node Ω <b id="pg-Om-v"></b></label><input type="range" id="pg-Om"
-                  min="0" max="360" step="1" value="30"></div>
-              <div><label for="pg-phase">Orbital phase <b id="pg-phase-v"></b></label><input type="range" id="pg-phase"
-                  min="0" max="1" step="0.005" value="0"></div>
-              <div class="d-flex align-items-end"><button class="chip" id="pgPlay" type="button"><i
-                    class="bi bi-pause-fill"></i> Pause</button></div>
-            </div>
-          </div>
-          <div class="callout tip">
-            <span class="t">Things to notice</span>
-            Set the inclination to 0° (face-on): the radial velocity curve goes flat, because the star never moves
-            toward or away from us.
-            Change Ω: the orbit spins on the sky but the velocity curve does not change at all. That is why radial
-            velocities alone can't determine Ω or the inclination.
-          </div>
-
-          <h3>The pipeline</h3>
-          <ol class="steps">
-            <li><b>Data in.</b> Your measurements and their units are loaded and converted into one internal unit
-              system.</li>
-            <li><b>Priors.</b> You state what you already know (or don't) about each parameter, such as "the period is
-              between 1 and 100 years".</li>
-            <li><b>Initial guess.</b> A periodogram on your data finds a plausible period, and an optimizer polishes a
-              starting orbit. The MCMC samplers use this to begin.</li>
-            <li><b>Sampling.</b> emcee or UltraNest explores the parameters, keeping orbits that match the data and
-              prior.</li>
-            <li><b>Results.</b> You get posterior samples, summary statistics, convergence diagnostics and plots.</li>
-          </ol>
-
-          <h3>Full model vs linearized model</h3>
-          <p>
-            Some orbital parameters enter the model in a <em>non-linear</em> way (the period, eccentricity and time of
-            periapsis), while the rest enter <em>linearly</em>. The linear ones can be solved exactly by least squares
-            given the
-            non-linear ones. periapsis offers both approaches:
-          </p>
-          <ul>
-            <li><strong>Full</strong> fitters (<code>MCMCFitter</code>, <code>UltranestFitter</code>) sample every
-              parameter. Flexible, and they let you put priors directly on whatever you care about.</li>
-            <li><strong>Linear</strong> fitters (<code>MCMCLinearFitter</code>, <code>UltranestLinearFitter</code>)
-              sample only <code>P</code>, <code>e</code>, <code>Tp</code> and solve for the rest. Fewer dimensions mean
-              faster convergence and cleaner posteriors.</li>
-          </ul>
-
-          <h3>The equations behind it</h3>
-          <p>For readers who want the maths. The position along the orbit comes from Kepler's equation, where \(E\) is
-            the eccentric anomaly:</p>
-          $$\frac{2\pi}{P}\,(t - T_p) = E - e\sin E$$
-          <p>and the line-of-sight velocity of the star is</p>
-          $$v(t) = K\,[\cos(\nu+\omega) + e\cos\omega] + \gamma$$
-          <p>
-            where \(\nu\) is the true anomaly obtained from \(E\). The sky motion uses the Thiele-Innes elements \(A, B,
-            F, G\), which are combinations of the size \(a\), inclination \(i\), \(\omega\) and \(\Omega\).
-            The full derivation is in the periapsis paper (see <a href="#citing">Citing</a>).
-          </p>
-        </section>
-
-        <!-- ===================== CONVENTIONS ===================== -->
-        <section id="conventions">
-          <h2>Units &amp; conventions</h2>
-
-          <h3>Units</h3>
-          <p>
-            You never convert units yourself. Tell each data set what units it is in using standard astronomy names
-            (<code>"yr"</code>, <code>"day"</code>, <code>"mas"</code>, <code>"km/s"</code>, <code>"AU"</code>,
-            <code>"pc"</code>, <code>"msun"</code>, ...) or astropy units,
-            and periapsis converts everything internally. Priors and results are expressed in <em>your</em> units.
-          </p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Quantity</th>
-                  <th>Priors and results are in</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Times, periods (<code>P</code>, <code>Tp</code>)</td>
-                  <td>the unit you gave for <code>t</code></td>
-                </tr>
-                <tr>
-                  <td>Sky positions, orbit sizes (<code>a1</code>, <code>dalpha</code>, ...)</td>
-                  <td>the unit you gave for <code>x</code></td>
-                </tr>
-                <tr>
-                  <td>Velocities (<code>K1</code>, <code>gamma</code>, ...)</td>
-                  <td>the unit you gave for <code>rv</code></td>
-                </tr>
-                <tr>
-                  <td>Angles (<code>omega</code>, <code>Omega</code>, <code>M0</code>, <code>i</code>)</td>
-                  <td>radians</td>
-                </tr>
-                <tr>
-                  <td>Masses</td>
-                  <td>solar masses</td>
-                </tr>
-                <tr>
-                  <td>Distance</td>
-                  <td>parsecs</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p>Internally, time is in years, distance in AU, angles in radians, velocity in AU/yr and mass in solar
-            masses, so that the gravitational constant is \(G = 4\pi^2\).</p>
-
-          <h3>Body 1, body 2 and the relative orbit</h3>
-          <p>
-            Every data set has a <code>system</code> argument that says what is being tracked:
-          </p>
-          <ul>
-            <li><code>system=1</code>: body 1, usually the visible (luminous) star.</li>
-            <li><code>system=2</code>: body 2, usually the unseen companion, or the second star when both are visible.
-            </li>
-            <li><code>system="relative"</code>: the separation between the two bodies.</li>
-          </ul>
-          <p>Parameters carry the same labels: <code>a1</code> is body 1's orbit around the center of mass,
-            <code>a2</code> is body 2's, and <code>a</code> is the relative orbit. Be consistent: if you tag one data
-            set as system 1, the whole analysis treats that as body 1.</p>
-
-          <h3>Reference epoch</h3>
-          <p>Position offsets and proper motions are measured relative to a reference time. By default this is the mean
-            time of the astrometry, and you can change it by passing <code>ref_epoch=...</code> to the data or the
-            fitter.</p>
-        </section>
-
-        <!-- ===================== DATA ===================== -->
-        <section id="data">
-          <h2>Data</h2>
-          <p>
-            Wrap your measurements in one of the data classes. Each one needs a <code>units</code> dictionary and a
-            <code>system</code>. Errors can be a single number or one value per measurement.
-          </p>
-
-          <h3>RadialVelocityData</h3>
-          <pre><code class="language-python">p.RadialVelocityData(t, rv, rv_err, units={"t": "day", "rv": "km/s", "rv_err": "km/s"},
-                     system=1, instrument="HARPS")</code></pre>
-          <p>Times, velocities and their errors. <code>instrument</code> is an optional label used for jitter and offset
-            parameters.</p>
-
-          <h3>AstrometryData</h3>
-          <pre><code class="language-python">p.AstrometryData(t, x, y, x_err, y_err,
-                 plxf_x=None, plxf_y=None, ref_epoch=None,
-                 units={"t": "yr", "x": "mas", "y": "mas", "x_err": "mas", "y_err": "mas"},
-                 system=1, instrument=None, band=None)</code></pre>
-          <p>
-            Positions <code>x</code> (East offset, \(\Delta\alpha^*\)) and <code>y</code> (North offset,
-            \(\Delta\delta\)) at each time.
-            Provide <code>plxf_x</code> and <code>plxf_y</code> (the parallax factors) if you want to fit for parallax.
-            <code>band</code> names the filter and enables flux-ratio fitting.
-          </p>
-
-          <h3>GaiaData</h3>
-          <pre><code class="language-python">p.GaiaData(spsi, cpsi, t, plx_fac, x, err,
-           units={"t": "yr", "x": "mas", "err": "mas"}, system=1)</code></pre>
-          <p>
-            Gaia measures position along a single scan direction, not full 2D positions. Supply the sine and cosine of
-            the scan angle for each observation (<code>spsi</code>, <code>cpsi</code>),
-            the along-scan parallax factor (<code>plx_fac</code>) and the along-scan measurement (<code>x</code>) with
-            its error (<code>err</code>).
-          </p>
-
-          <h3>JointData</h3>
-          <pre><code class="language-python">p.JointData([astrometry, rv_harps, rv_uves],
-            instrument_offsets=True,
-            ref_rv_instrument="HARPS")</code></pre>
-          <p>
-            Combines any number of data sets into a single likelihood. Setting <code>instrument_offsets=True</code> fits
-            a constant offset between instruments (see <a href="#nuisance">Jitter, offsets &amp; trends</a>).
-            If both bodies are observed, include one data set for each (<code>system=1</code> and
-            <code>system=2</code>).
-          </p>
-        </section>
-
-        <!-- ===================== PRIORS ===================== -->
-        <section id="priors">
-          <h2>Priors</h2>
-          <p>
-            A prior states what you believe about a parameter <em>before</em> looking at the data. periapsis priors
-            serve two purposes: they tell the sampler which parameters to explore, and they let you rule out physically
-            unreasonable values.
-          </p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Prior</th>
-                  <th>Use it when</th>
-                  <th>Example</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>UniformPrior(low, high)</code></td>
-                  <td>Any value in a range is equally likely.</td>
-                  <td><code>e=p.UniformPrior(0, 0.99)</code></td>
-                </tr>
-                <tr>
-                  <td><code>LogUniformPrior(low, high)</code></td>
-                  <td>The value could be anywhere across orders of magnitude (periods, masses, sizes).</td>
-                  <td><code>P=p.LogUniformPrior(1, 1e4)</code></td>
-                </tr>
-                <tr>
-                  <td><code>NormalPrior(mean, std)</code></td>
-                  <td>You have a measurement with a Gaussian uncertainty.</td>
-                  <td><code>distance=p.NormalPrior(5100, 100)</code></td>
-                </tr>
-                <tr>
-                  <td><code>LogNormalPrior(mean, std)</code></td>
-                  <td>A Gaussian in <em>log<sub>10</sub></em> of the value. Note that <code>mean</code> and
-                    <code>std</code> here are in log space.</td>
-                  <td><code>M1=p.LogNormalPrior(0, 0.2)</code></td>
-                </tr>
-                <tr>
-                  <td><code>FixedPrior(value)</code></td>
-                  <td>You know the value exactly, or want to hold it constant.</td>
-                  <td><code>M1=p.FixedPrior(0.78)</code></td>
-                </tr>
-                <tr>
-                  <td><code>Bounds(lower, upper)</code></td>
-                  <td>Restrict a <em>derived</em> quantity without sampling it. Either bound can be omitted.</td>
-                  <td><code>M2=p.Bounds(upper=50)</code></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3>Priors on derived parameters</h3>
-          <p>
-            You can put a prior on any parameter, not only the ones being sampled. periapsis converts between
-            parameterizations automatically, so a prior on <code>cosi</code>, a prior on <code>a1</code> and a fixed
-            <code>M1</code> can together determine the sampling.
-            Use <code>Bounds</code> to apply a hard limit on a derived parameter, such as rejecting any orbit whose
-            companion would be above a certain mass.
-          </p>
-
-          <h3>Choosing priors wisely</h3>
-          <ul>
-            <li>Use <strong>uniform in <code>cosi</code></strong> rather than uniform in <code>i</code> when orientation
-              is random.</li>
-            <li>Use <strong>log-uniform</strong> for quantities that could span orders of magnitude.</li>
-            <li>The range of your <code>P</code> prior also sets the periods searched when building the initial guess,
-              so don't make it wider than necessary.</li>
-            <li>Never give two priors that both determine the same quantity (for example a prior on <code>a1</code>, a
-              prior on <code>a</code> and priors on both masses). periapsis stops with an error. See <a
-                href="#troubleshooting">Troubleshooting</a>.</li>
-          </ul>
-        </section>
-
-        <!-- ===================== PARAMETERS ===================== -->
-        <section id="parameters">
-          <h2>Parameters</h2>
-          <p>
-            Parameters are the numbers that define an orbit. periapsis supports many ways to describe the same orbit, so
-            you can sample whichever set is most natural for your problem and still read out any of the others.
-            Every parameter is available as a constant on the package (<code>p.P</code>, <code>p.e</code>,
-            <code>p.omega1</code>) and as a string (<code>"P"</code>, <code>"e"</code>, <code>"omega1"</code>).
-          </p>
-
-          <h3>What do I need to provide?</h3>
-          <p>The answer depends on which fitter you use.</p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Fitter</th>
-                  <th>You provide priors for</th>
-                  <th>Solved for you</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Linear</strong> fitters<br><small>RV, astrometry or both</small></td>
-                  <td><code>P</code>, <code>e</code>, <code>Tp</code> (or <code>t0</code> together with <code>P</code>).
-                    Add <code>distance</code> or <code>parallax</code> if you want physical sizes and masses.</td>
-                  <td>Velocity constants (<code>h</code>, <code>c</code>) and <code>gamma</code>; Thiele-Innes
-                    <code>A, B, F, G</code>, position offsets, proper motion and parallax.</td>
-                </tr>
-                <tr>
-                  <td><strong>Full</strong> fitters,<br>radial velocity</td>
-                  <td><code>P</code>, <code>e</code>, <code>M0</code> (or <code>Tp</code>), <code>omega</code>,
-                    <code>K1</code>, and <code>gamma</code>.</td>
-                  <td>Nothing: everything is sampled or fixed.</td>
-                </tr>
-                <tr>
-                  <td><strong>Full</strong> fitters,<br>astrometry</td>
-                  <td><code>P</code>, <code>a1</code>, <code>e</code>, <code>M0</code> (or <code>Tp</code>),
-                    <code>omega</code>, <code>cosi</code>, <code>Omega</code>, plus the position offsets, proper motion
-                    and distance/parallax (fixed or with priors).</td>
-                  <td>Nothing: everything is sampled or fixed.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="callout tip">
-            <span class="t">Which "time" parameter should I use?</span>
-            <code>Tp</code> is intuitive but only meaningful modulo the period. <code>M0</code> (an angle from 0 to
-            2&pi;) and <code>t0</code> (a fraction of an orbit from &minus;0.5 to 0.5) have priors that don't depend on
-            the period, which usually makes sampling easier.
-          </div>
-
-          <h3>Parameter reference</h3>
-          <p>
-            Use the search box or the group buttons to filter. Click a related parameter to jump to it. Where a card
-            lists variants, the numbered versions
-            (<code>1</code> and <code>2</code>) refer to body 1 and body 2.
-          </p>
-          <div id="param-reference"></div>
-        </section>
-
-        <!-- ===================== FITTERS ===================== -->
-        <section id="fitters">
-          <h2>Fitters</h2>
-          <p>A fitter holds your priors and the sampler settings. Create one, then call <code>.fit(data)</code> to get a
-            <a href="#results">FitResults</a> object.</p>
-
-          <h3>Which one should I use?</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>Linear</th>
-                  <th>Full</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Nested sampling</strong><br>(UltraNest)</td>
-                  <td><code>UltranestLinearFitter</code><br><small>A good first choice. Handles multiple possible
-                      periods and needs no starting guess.</small></td>
-                  <td><code>UltranestFitter</code></td>
-                </tr>
-                <tr>
-                  <td><strong>MCMC</strong><br>(emcee)</td>
-                  <td><code>MCMCLinearFitter</code></td>
-                  <td><code>MCMCFitter</code></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <ul>
-            <li><strong>Nested sampling</strong> explores the whole prior range without needing a starting point and
-              copes well with posteriors that have several separate peaks, which happens when the period is ambiguous.
-            </li>
-            <li><strong>MCMC</strong> launches a swarm of "walkers" from an initial guess. It can be faster on
-              well-behaved problems, but you must check that it has converged.</li>
-            <li><strong>Linear</strong> fitters sample fewer parameters and are usually the fastest route to a clean
-              answer.</li>
-          </ul>
-
-          <h3>UltranestLinearFitter</h3>
-          <pre><code class="language-python">p.UltranestLinearFitter(
-    output_params=("P", "e", "Tp"),
-    linear_params=(),            # extra linear terms: "dgamma", "dmu_alpha", "dmu_delta"
-    ref_epoch=None,
-    min_num_live_points=400, min_ess=400, dlogz=0.5,
-    max_ncalls=None,
-    **priors,
-)
-results = fitter.fit(data, quiet=False)</code></pre>
-
-          <h3>UltranestFitter</h3>
-          <pre><code class="language-python">p.UltranestFitter(
-    output_params=["P", "a1", "e", "M0", "omega", "cosi", "Omega"],
-    ref_epoch=None,
-    min_num_live_points=400, min_ess=400,
-    **priors,
-)
-results = fitter.fit(data, quiet=False)</code></pre>
-          <p><code>output_params</code> are the parameters reported in the results. Every prior that is not a
-            <code>FixedPrior</code> or <code>Bounds</code> becomes a sampled dimension.</p>
-          <div class="callout">
-            <span class="t">Sampler settings</span>
-            <code>min_num_live_points</code> sets how many points explore the space (more is slower but more thorough,
-            and better for tricky or multi-peaked posteriors).
-            <code>min_ess</code> is the minimum effective sample size you want in the results. <code>max_ncalls</code>
-            stops the run after that many likelihood evaluations, which is useful for quick tests.
-          </div>
-
-          <h3>MCMCLinearFitter</h3>
-          <pre><code class="language-python">p.MCMCLinearFitter(
-    nwalkers=32, niter=10000,
-    sampled_params=("P", "e", "Tp"),
-    linear_params=(),
-    ref_epoch=None,
-    **priors,
-)
-results = fitter.fit(joint_data, rng=np.random.default_rng(0))</code></pre>
-
-          <h3>MCMCFitter</h3>
-          <pre><code class="language-python">p.MCMCFitter(
-    nwalkers=32, niter=10000,
-    sample_params=["P", "t0", "a1", "e", "cosi", "omega1", "Omega1"],
-    ref_epoch=None, pool=None,
-    **priors,
-)
-results = fitter.fit(data, rng=np.random.default_rng(0))</code></pre>
-          <p>
-            <code>nwalkers</code> is the number of walkers (use at least twice the number of sampled parameters) and
-            <code>niter</code> the number of steps each takes.
-            <code>sample_params</code> lists the parameters that are sampled, and every one needs a prior, directly or
-            through a parameter it can be converted from.
-            Pass a <code>multiprocessing</code> pool to <code>pool</code> to parallelize.
-          </p>
-          <p>
-            For MCMC, <code>fit()</code> takes a random-number generator (<code>rng</code>) so results are reproducible,
-            and an optional <code>initial</code> argument to choose the initial-guess class.
-          </p>
-
-          <h3>Initial guesses</h3>
-          <p>
-            MCMC needs a place to start, and a good starting period makes convergence far faster and keeps the sampler
-            out of false solutions. By default periapsis picks a starter based on your data type:
-          </p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Class</th>
-                  <th>Data</th>
-                  <th>Method</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>AstrometryInitialGuess</code>, <code>AstrometryLinearInitialGuess</code></td>
-                  <td>2D astrometry</td>
-                  <td>Lomb-Scargle periodogram on both axes to estimate the period and orbit size.</td>
-                </tr>
-                <tr>
-                  <td><code>GaiaInitialGuess</code></td>
-                  <td>Gaia scan data</td>
-                  <td>A general linear periodogram designed for one-dimensional scanning astrometry.</td>
-                </tr>
-                <tr>
-                  <td><code>RVInitialGuess</code></td>
-                  <td>Radial velocities</td>
-                  <td>A periodogram suited to uneven sampling and eccentric orbits.</td>
-                </tr>
-                <tr>
-                  <td><code>JointInitialGuess</code></td>
-                  <td>Joint data</td>
-                  <td>A periodogram that uses all data sets at once.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p>
-            Each one finishes by running a global optimizer and a local minimizer, then scatters the walkers in a small
-            ball around that solution.
-            Pass your own with <code>fitter.fit(data, rng, initial=p.RVInitialGuess)</code>.
-          </p>
-        </section>
-
-        <!-- ===================== NUISANCE ===================== -->
-        <section id="nuisance">
-          <h2>Jitter, offsets &amp; trends</h2>
-          <p>Real data are messier than a clean orbit. These optional terms absorb the mess so it doesn't distort the
-            orbit. Each is described in more detail in the <a href="#parameters">parameter reference</a>.</p>
-
-          <h3>Jitter</h3>
-          <p>Add extra scatter in quadrature to your error bars. Give it a prior named by data type, and by instrument
-            if you set <code>instrument=</code>:</p>
-          <pre><code class="language-python">fitter = p.UltranestLinearFitter(
-    P=p.LogUniformPrior(1, 100), e=p.UniformPrior(0, 0.99), Tp=p.UniformPrior(-10, 30),
-    rv_jitter=p.LogUniformPrior(0.01, 5),            # all RV data
-    # rv_HARPS_jitter=...                             # one named instrument
-    # astro_jitter=..., astro_HST_jitter=...          # astrometry
-)</code></pre>
-
-          <h3>Instrument offsets</h3>
-          <pre><code class="language-python">data = p.JointData([rv_harps, rv_uves], instrument_offsets=True, ref_rv_instrument="HARPS")</code></pre>
-          <p>Each other instrument gets a constant shift relative to the reference, solved automatically. Name the
-            instruments with <code>instrument=</code> on each data set.</p>
-
-          <h3>Trends</h3>
-          <p>For a distant, unseen companion that causes a slow drift in velocity or proper motion, add the trend terms
-            to the linear solve:</p>
-          <pre><code class="language-python">p.UltranestLinearFitter(..., linear_params=["dgamma", "dmu_alpha", "dmu_delta"])</code></pre>
-
-          <h3>Flux ratios</h3>
-          <p>
-            When both stars contribute light, the measured position is a blend. Label the astrometry with the filter
-            (<code>band="F814W"</code>) and add a prior named <code>f_F814W</code>.
-            If it comes out consistent with zero, the companion is dark.
-          </p>
-
-          <h3>Companion mass</h3>
-          <p>
-            For fits that include astrometry, give the visible star a fixed mass and periapsis derives the companion
-            mass (<code>M2</code>) for every sample. <code>all_stats</code> reports it, and you can plot it with
-            <code>p.mass_distribution(results)</code>.
-          </p>
-          <pre><code class="language-python">fitter = p.UltranestLinearFitter(..., M1=p.FixedPrior(0.78))</code></pre>
-          <p>Radial velocity data alone only give a minimum mass (<code>minM2</code>) because the inclination is
-            unknown.</p>
-
-          <h3>Null hypothesis</h3>
-          <p>
-            Every fit also fits a no-companion model (a single star with only the straight-line motion and constant
-            velocity) by least squares and reports how much better the orbit does. This is the \(\Delta\chi^2\) in the
-            output of <code>all_stats</code>.
-          </p>
-        </section>
-
-        <!-- ===================== RESULTS ===================== -->
-        <section id="results">
-          <h2>Results &amp; diagnostics</h2>
-          <h3>FitResults</h3>
-          <p><code>fitter.fit()</code> returns a <code>FitResults</code> object.</p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Member</th>
-                  <th>What it holds</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>results["P"]</code></td>
-                  <td>An array of posterior samples. This works for sampled parameters and, when possible, for any
-                    parameter that can be derived from them.</td>
-                </tr>
-                <tr>
-                  <td><code>results.median_params</code></td>
-                  <td>Median value of every parameter.</td>
-                </tr>
-                <tr>
-                  <td><code>results.MAP_params</code></td>
-                  <td>The single highest-probability sample (maximum a posteriori).</td>
-                </tr>
-                <tr>
-                  <td><code>results.param_names</code></td>
-                  <td>Names of the sampled parameters.</td>
-                </tr>
-                <tr>
-                  <td><code>results.null_hypothesis</code></td>
-                  <td>The no-companion fit, with its χ² and degrees of freedom.</td>
-                </tr>
-                <tr>
-                  <td><code>results.Ess</code>, <code>.tau</code>, <code>.mean_acceptance_fraction</code></td>
-                  <td>MCMC convergence diagnostics (emcee only).</td>
-                </tr>
-                <tr>
-                  <td><code>results.backend</code></td>
-                  <td><code>"emcee"</code> or UltraNest.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3>Statistics</h3>
-          <pre><code class="language-python">stats, fit_summary = p.all_stats(results, data)   # prints and returns dictionaries
-intervals = p.credible_intervals(results)          # 1 and 2 sigma ranges per parameter
-p.red_chi2(results, data)
-p.delta_chi2(results, data)</code></pre>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Key</th>
-                  <th>How to read it</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>red_chi2_map</code>, <code>red_chi2_med</code></td>
-                  <td>Reduced χ², the misfit per degree of freedom. About 1 means the model explains the scatter. Much
-                    larger than 1 suggests missing physics or underestimated errors (consider <a
-                      href="#nuisance">jitter</a>).</td>
-                </tr>
-                <tr>
-                  <td><code>delta_chi2_map</code>, <code>p_value_map</code>, <code>sigma_significance</code></td>
-                  <td>How much better the orbit fits than a single star, and the corresponding significance. Larger
-                    means the companion is more strongly detected.</td>
-                </tr>
-                <tr>
-                  <td><code>credible_intervals</code></td>
-                  <td>For each parameter: median, ±1σ and ±2σ.</td>
-                </tr>
-                <tr>
-                  <td><code>Ess</code>, <code>tau</code>, <code>mean_acceptance_fraction</code></td>
-                  <td>MCMC only. See below.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p><code>all_stats</code> also prints the values as LaTeX, ready to paste into a paper. Pass
-            <code>savepath=Path("out")</code> (a <code>pathlib.Path</code>) to write <code>stats.json</code> and
-            <code>fit_results.json</code>.</p>
-
-          <h3>Checking MCMC convergence</h3>
-          <ul>
-            <li><strong>Autocorrelation time</strong> (<code>tau</code>): how many steps the chain takes to "forget"
-              where it was. A chain should be at least about 50 times longer than <code>tau</code>. emcee warns you when
-              it isn't.</li>
-            <li><strong>Effective sample size</strong> (<code>Ess</code>): the number of independent samples. Hundreds
-              or more per parameter is a good target.</li>
-            <li><strong>Acceptance fraction</strong>: the share of proposed steps that were accepted. Very low or very
-              high values signal trouble.</li>
-          </ul>
-          <p>If you are not converged, increase <code>niter</code>, narrow your priors, or try a linear or
-            nested-sampling fitter.</p>
-        </section>
-
-        <!-- ===================== PLOTS ===================== -->
-        <section id="plots">
-          <h2>Plots</h2>
-          <p>Generate every relevant diagnostic and orbit plot at once, or pick the ones you want. Pass
-            <code>savepath=</code> to save instead of just showing.</p>
-          <pre><code class="language-python">p.all_plots(results, data)                 # everything that applies to this data
-p.corner_plot(results)                     # all posteriors and their correlations
-p.orbit_plot(results, data)                # the best-fit orbit against astrometry
-p.multi_orbit_plot(results, data, Nplot=100)   # many posterior draws overlaid</code></pre>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Plot</th>
-                  <th>Shows</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>corner_plot</code></td>
-                  <td>Every parameter's posterior and the correlations between pairs.</td>
-                </tr>
-                <tr>
-                  <td><code>posterior_over_prior</code></td>
-                  <td>The posterior compared to the prior, so you can see what the data taught you.</td>
-                </tr>
-                <tr>
-                  <td><code>distribution(results, "P")</code></td>
-                  <td>One parameter's posterior.</td>
-                </tr>
-                <tr>
-                  <td><code>mass_distribution</code></td>
-                  <td>The posterior for the companion mass.</td>
-                </tr>
-                <tr>
-                  <td><code>orbit_plot</code>, <code>sky_motion_plot</code>, <code>multi_orbit_plot</code></td>
-                  <td>The orbit and path of the star on the sky.</td>
-                </tr>
-                <tr>
-                  <td><code>mcmc_autocorrelation_plot</code>, <code>ess_distribution_plot</code></td>
-                  <td>MCMC convergence (emcee only).</td>
-                </tr>
-                <tr>
-                  <td><code>prior_dist_plot</code>, <code>prior_histogram_2d</code>,
-                    <code>prior_conditional_histogram_2d</code></td>
-                  <td>What your priors imply for each parameter, before seeing the data. Use them to check that your
-                    priors are sensible.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p>
-            Radial-velocity plots (<code>rv_fit_plot</code>, <code>phase_fold_rv_plot</code>,
-            <code>rv_multi_fit_plot</code>, <code>multi_phase_plot</code>), <code>astrometry_phase_plot</code> and
-            <code>residuals_plot</code> live in <code>periapsis.plotting.plots</code>, and <code>all_plots</code> calls
-            them for you.
-          </p>
-        </section>
-
-        <!-- ===================== ORBIT ===================== -->
-        <section id="orbit">
-          <h2>Orbit model</h2>
-          <p>
-            The <code>Orbit</code> class is the forward model that every fit uses. You can use it directly to simulate
-            data, test a hypothesis or check a published solution. Give it any set of parameters that defines an orbit,
-            and it works out the rest.
-          </p>
-          <pre><code class="language-python">orbit = p.Orbit(P=20.0, e=0.4, Tp=1.0, K1=5.0, omega1=1.0, gamma=10.0)
-
-t = np.linspace(0, 40, 200)
-velocity = orbit.rv(t, system=1)        # radial velocity of body 1
-
-orbit["omega2"]                         # derived parameters are available by name</code></pre>
-          <p>Methods: <code>rv</code> (radial velocity), <code>astrometry</code> (relative sky position),
-            <code>gaia_astrometry</code> (along-scan position), <code>pure_orbit</code>, <code>xyz</code> and
-            <code>vxyz</code> (3D position and velocity).</p>
-        </section>
-
-        <!-- ===================== TROUBLESHOOTING ===================== -->
-        <section id="troubleshooting">
-          <h2>Troubleshooting</h2>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Message</th>
-                  <th>What it means and what to do</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>Sampled parameters must have an explicit or implicit prior defined</code></td>
-                  <td>A parameter you asked to sample has no prior, and none of your other priors can produce it. Add a
-                    prior for it, or for a parameter it can be computed from.</td>
-                </tr>
-                <tr>
-                  <td><code>Some priors are contradictory and must be removed or replaced with a Bounds</code></td>
-                  <td>Two or more of your priors both pin down the same quantity. Remove one, or turn it into a
-                    <code>Bounds</code> so it only restricts rather than samples.</td>
-                </tr>
-                <tr>
-                  <td><code>Some priors are not reachable from the sampled parameters and will be ignored</code></td>
-                  <td>A warning. A prior you gave doesn't connect to anything being sampled. Check for typos or add the
-                    parameter it relates to.</td>
-                </tr>
-                <tr>
-                  <td><code>Sampled parameters cannot be fixed</code></td>
-                  <td>You gave a <code>FixedPrior</code> for something that is also in <code>sample_params</code>.
-                    Remove one.</td>
-                </tr>
-                <tr>
-                  <td><code>Missing units for ... data</code></td>
-                  <td>The <code>units</code> dictionary is missing a key. Astrometry needs
-                    <code>t, x, y, x_err, y_err</code>; RV needs <code>t, rv, rv_err</code>; Gaia needs
-                    <code>t, x, err</code>.</td>
-                </tr>
-                <tr>
-                  <td><code>`system` must be provided ... '1', '2', or 'relative'</code></td>
-                  <td>Every data set needs <code>system=</code>.</td>
-                </tr>
-                <tr>
-                  <td><code>Cannot determine unit or dimension for parameter ...</code></td>
-                  <td>You gave a prior on something that can't be given units from your data, for example a
-                    position-based parameter when no astrometry unit exists.</td>
-                </tr>
-                <tr>
-                  <td><code>... requires sampled_params to define 'P', 'e', and 'Tp'</code></td>
-                  <td>The linear fitters need period, eccentricity and time of periapsis (or parameters that convert to
-                    them) in the sampled set.</td>
-                </tr>
-                <tr>
-                  <td><code>The chain is shorter than 50 times the integrated autocorrelation time</code></td>
-                  <td>emcee warning: the MCMC has not run long enough. Increase <code>niter</code>.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3>Common questions</h3>
-          <dl class="glossary">
-            <dt>My posterior has two peaks in the period.</dt>
-            <dd>That usually means your data sampling can't tell two periods apart. It is a real feature of the data,
-              not a bug. Nested sampling handles it well. More observations at the right phase break the degeneracy.
-            </dd>
-            <dt>My fit is stuck or gives nonsense with MCMC.</dt>
-            <dd>Tighten the period prior, give the sampler a better start, or use a linear or nested-sampling fitter.
-            </dd>
-            <dt>My reduced χ² is much larger than 1.</dt>
-            <dd>Add a <a href="#nuisance">jitter</a> term, check that your error bars are right, and confirm you've used
-              the correct <code>system</code> labels.</dd>
-            <dt>I get masses of NaN.</dt>
-            <dd>Converting a sky orbit in angular units to physical size requires a <code>distance</code> or
-              <code>parallax</code>, and a mass for the visible star is needed to get the companion's mass.</dd>
-          </dl>
-        </section>
-
-        <!-- ===================== GLOSSARY ===================== -->
-        <section id="glossary">
-          <h2>Glossary</h2>
-          <dl class="glossary">
-            <dt>Astrometry</dt>
-            <dd>Precise measurement of where a star is on the sky, and how that position changes over time.</dd>
-            <dt>Radial velocity (RV)</dt>
-            <dd>The speed at which a star moves toward or away from us, measured from the Doppler shift of its light.
-            </dd>
-            <dt>Binary system</dt>
-            <dd>Two objects bound by gravity, orbiting a shared center of mass.</dd>
-            <dt>Barycenter</dt>
-            <dd>The center of mass of the system. Both bodies orbit it.</dd>
-            <dt>Periapsis / apoapsis</dt>
-            <dd>The points of an orbit where the two bodies are closest / farthest from each other.</dd>
-            <dt>Compact object</dt>
-            <dd>A dense stellar remnant: a white dwarf, neutron star or black hole.</dd>
-            <dt>Keplerian orbit</dt>
-            <dd>An orbit described by Kepler's laws: a perfect ellipse traced by two bodies that only interact through
-              gravity.</dd>
-            <dt>Prior</dt>
-            <dd>What you assume about a parameter before looking at the data.</dd>
-            <dt>Posterior</dt>
-            <dd>What you believe about a parameter after combining the prior with the data. It's the output of a
-              Bayesian fit.</dd>
-            <dt>MCMC</dt>
-            <dd>Markov Chain Monte Carlo. A way to map out a posterior by taking many random steps that tend toward
-              likely values.</dd>
-            <dt>Nested sampling</dt>
-            <dd>An alternative way to map out a posterior that works through the whole prior range, good for several
-              peaks.</dd>
-            <dt>Walker</dt>
-            <dd>One of many parallel explorers in an ensemble MCMC.</dd>
-            <dt>Periodogram</dt>
-            <dd>A tool for finding repeating signals in unevenly spaced data. periapsis uses it to guess the period.
-            </dd>
-            <dt>Parallax</dt>
-            <dd>The small yearly shift in a star's apparent position caused by Earth's orbit. Closer stars shift more,
-              so it measures distance.</dd>
-            <dt>Proper motion</dt>
-            <dd>A star's steady drift across the sky.</dd>
-            <dt>Mass function</dt>
-            <dd>A combination of masses fixed by radial velocity data alone. It sets a lower limit on the companion's
-              mass.</dd>
-            <dt>χ² (chi-squared)</dt>
-            <dd>A measure of how far a model is from the data, in units of the measurement errors.</dd>
-            <dt>Jitter</dt>
-            <dd>Extra scatter beyond the quoted errors, caused by stellar activity or instrument effects.</dd>
-            <dt>Gaia</dt>
-            <dd>The European Space Agency's mission that has measured positions, motions and distances for billions of
-              stars.</dd>
-          </dl>
-        </section>
-
-        <!-- ===================== CITING ===================== -->
-        <section id="citing">
-          <h2>Citing &amp; credits</h2>
-          <p>If periapsis helped your research, please cite:</p>
-          <pre><code class="language-text">Kerr, E., Whitaker, M., Seth, A., Strader, J., et al. (2026).
-periapsis: A Comprehensive Orbital Fitting Package. In preparation.</code></pre>
-          <p>
-            periapsis was created by <strong>Evan Kerr</strong> and <strong>Matthew Whitaker</strong> at the University
-            of Utah, in the research group of Prof. Anil Seth.
-            It builds on <a href="https://emcee.readthedocs.io" target="_blank" rel="noopener">emcee</a>, <a
-              href="https://johannesbuchner.github.io/UltraNest/" target="_blank" rel="noopener">UltraNest</a>,
-            <a href="https://www.astropy.org" target="_blank" rel="noopener">astropy</a>, <a href="https://scipy.org"
-              target="_blank" rel="noopener">SciPy</a> and <a href="https://corner.readthedocs.io" target="_blank"
-              rel="noopener">corner</a>.
-            It is released under the MIT license.
-          </p>
-          <p>
-            Found a bug or have a question? <a href="https://github.com/Evank2004/periapsis/issues" target="_blank"
-              rel="noopener">Open an issue on GitHub</a> or write to
-            <a href="mailto:evan.kerr@utah.edu">evan.kerr@utah.edu</a>.
-          </p>
-        </section>
-
       </div>
     </main>
   </div>
 
+  <script>window.SEARCH_INDEX = [{"title": "periapsis", "hint": "Page", "href": "./", "text": "periapsis"}, {"title": "Citations", "hint": "periapsis", "href": "./#citations", "text": "citations"}, {"title": "What periapsis does", "hint": "periapsis", "href": "./#what-periapsis-does", "text": "what periapsis does"}, {"title": "Features", "hint": "periapsis", "href": "./#features", "text": "features"}, {"title": "Explore an orbit", "hint": "periapsis", "href": "./#explore-an-orbit", "text": "explore an orbit"}, {"title": "Getting started", "hint": "Page", "href": "./getting-started/", "text": "getting started"}, {"title": "Installation", "hint": "Getting started", "href": "./getting-started/#installation", "text": "installation"}, {"title": "From source", "hint": "Getting started", "href": "./getting-started/#from-source", "text": "from source"}, {"title": "Quick start", "hint": "Getting started", "href": "./getting-started/#quick-start", "text": "quick start"}, {"title": "Joint astrometry and radial velocity", "hint": "Getting started", "href": "./getting-started/#joint-astrometry-and-radial-velocity", "text": "joint astrometry and radial velocity"}, {"title": "How it works", "hint": "Page", "href": "./concepts/", "text": "how it works"}, {"title": "From orbit to measurements", "hint": "How it works", "href": "./concepts/#from-orbit-to-measurements", "text": "from orbit to measurements"}, {"title": "Full and linearized fitters", "hint": "How it works", "href": "./concepts/#full-and-linearized-fitters", "text": "full and linearized fitters"}, {"title": "Units and conventions", "hint": "How it works", "href": "./concepts/#units-and-conventions", "text": "units and conventions"}, {"title": "Bodies and reference time", "hint": "How it works", "href": "./concepts/#bodies-and-reference-time", "text": "bodies and reference time"}, {"title": "Data", "hint": "Page", "href": "./data/", "text": "data"}, {"title": "Data classes", "hint": "Data", "href": "./data/#data-classes", "text": "data classes"}, {"title": "RadialVelocityData", "hint": "Data", "href": "./data/#radialvelocitydata", "text": "radialvelocitydata"}, {"title": "AstrometryData", "hint": "Data", "href": "./data/#astrometrydata", "text": "astrometrydata"}, {"title": "GaiaData", "hint": "Data", "href": "./data/#gaiadata", "text": "gaiadata"}, {"title": "JointData", "hint": "Data", "href": "./data/#jointdata", "text": "jointdata"}, {"title": "Fitting an orbit", "hint": "Page", "href": "./fitting/", "text": "fitting an orbit"}, {"title": "Priors", "hint": "Fitting an orbit", "href": "./fitting/#priors", "text": "priors"}, {"title": "Priors on derived parameters", "hint": "Fitting an orbit", "href": "./fitting/#priors-on-derived-parameters", "text": "priors on derived parameters"}, {"title": "Choosing priors wisely", "hint": "Fitting an orbit", "href": "./fitting/#choosing-priors-wisely", "text": "choosing priors wisely"}, {"title": "Fitters", "hint": "Fitting an orbit", "href": "./fitting/#fitters", "text": "fitters"}, {"title": "Which one should I use?", "hint": "Fitting an orbit", "href": "./fitting/#which-one-should-i-use", "text": "which one should i use?"}, {"title": "UltranestLinearFitter", "hint": "Fitting an orbit", "href": "./fitting/#ultranestlinearfitter", "text": "ultranestlinearfitter"}, {"title": "UltranestFitter", "hint": "Fitting an orbit", "href": "./fitting/#ultranestfitter", "text": "ultranestfitter"}, {"title": "MCMCLinearFitter", "hint": "Fitting an orbit", "href": "./fitting/#mcmclinearfitter", "text": "mcmclinearfitter"}, {"title": "MCMCFitter", "hint": "Fitting an orbit", "href": "./fitting/#mcmcfitter", "text": "mcmcfitter"}, {"title": "Initial guesses", "hint": "Fitting an orbit", "href": "./fitting/#initial-guesses", "text": "initial guesses"}, {"title": "Jitter, offsets \u0026 trends", "hint": "Fitting an orbit", "href": "./fitting/#jitter-offsets-trends", "text": "jitter, offsets \u0026 trends"}, {"title": "Jitter", "hint": "Fitting an orbit", "href": "./fitting/#jitter", "text": "jitter"}, {"title": "Instrument offsets", "hint": "Fitting an orbit", "href": "./fitting/#instrument-offsets", "text": "instrument offsets"}, {"title": "Trends", "hint": "Fitting an orbit", "href": "./fitting/#trends", "text": "trends"}, {"title": "Flux ratios", "hint": "Fitting an orbit", "href": "./fitting/#flux-ratios", "text": "flux ratios"}, {"title": "Companion mass", "hint": "Fitting an orbit", "href": "./fitting/#companion-mass", "text": "companion mass"}, {"title": "Null hypothesis", "hint": "Fitting an orbit", "href": "./fitting/#null-hypothesis", "text": "null hypothesis"}, {"title": "Parameters", "hint": "Page", "href": "./parameters/", "text": "parameters"}, {"title": "Choosing parameters", "hint": "Parameters", "href": "./parameters/#choosing-parameters", "text": "choosing parameters"}, {"title": "What do I need to provide?", "hint": "Parameters", "href": "./parameters/#what-do-i-need-to-provide", "text": "what do i need to provide?"}, {"title": "Parameter reference", "hint": "Parameters", "href": "./parameters/#parameter-reference", "text": "parameter reference"}, {"title": "Results and plots", "hint": "Page", "href": "./results/", "text": "results and plots"}, {"title": "Results \u0026 diagnostics", "hint": "Results and plots", "href": "./results/#results-diagnostics", "text": "results \u0026 diagnostics"}, {"title": "FitResults", "hint": "Results and plots", "href": "./results/#fitresults", "text": "fitresults"}, {"title": "Statistics", "hint": "Results and plots", "href": "./results/#statistics", "text": "statistics"}, {"title": "Checking MCMC convergence", "hint": "Results and plots", "href": "./results/#checking-mcmc-convergence", "text": "checking mcmc convergence"}, {"title": "Plots", "hint": "Results and plots", "href": "./results/#plots", "text": "plots"}, {"title": "Orbit model", "hint": "Page", "href": "./orbit/", "text": "orbit model"}, {"title": "The Orbit class", "hint": "Orbit model", "href": "./orbit/#the-orbit-class", "text": "the orbit class"}, {"title": "Examples", "hint": "Page", "href": "./examples/", "text": "examples"}, {"title": "Reference", "hint": "Page", "href": "./reference/", "text": "reference"}, {"title": "Troubleshooting", "hint": "Reference", "href": "./reference/#troubleshooting", "text": "troubleshooting"}, {"title": "Common questions", "hint": "Reference", "href": "./reference/#common-questions", "text": "common questions"}, {"title": "Glossary", "hint": "Reference", "href": "./reference/#glossary", "text": "glossary"}, {"title": "Citing \u0026 credits", "hint": "Reference", "href": "./reference/#citing-credits", "text": "citing \u0026 credits"}];</script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script src="parameters.js"></script>
-  <script src="docs.js"></script>
+  <script src="./parameters.js"></script>
+  <script src="./docs.js"></script>
 </body>
 
 </html>

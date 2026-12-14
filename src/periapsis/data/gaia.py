@@ -1,5 +1,6 @@
 from .common import SystemData, _gaussian_log_likelihood
 from periapsis.model.orbit import Orbit
+from periapsis.params.params import flux_parameter
 from periapsis.utils.solvers import solve_kepler
 from typing import Mapping, Any, Optional
 from .data import Data
@@ -86,12 +87,16 @@ class GaiaData(SystemData):
         return ln_like
 
     def model_prediction(self, orbit: Orbit, offset_names=None):
+        flux_name = flux_parameter(self.band)
+        flux_ratio = orbit.params.get(flux_name) if flux_name is not None else None
+
         model_x = orbit.gaia_astrometry(
             self.t_canonical,
             self.spsi,
             self.cpsi,
             self.plx_fac,
             system=self.system,
+            flux_ratio=flux_ratio,
         )
         return model_x + self._offset_value(
             orbit, f"astro_{self.instrument}_offset", offset_names

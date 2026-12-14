@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference</title>
+  <meta name="description"
+    content="Documentation for periapsis, an open-source Python package for fitting orbits to astrometry and radial velocity data.">
+  <link rel="icon" href="../favicon.svg">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link href="../docs.css" rel="stylesheet">
+</head>
+
+<body data-root="..">
+  <header class="topbar">
+    <button class="icon-btn" id="menuBtn" aria-label="Menu"><i class="bi bi-list"></i></button>
+    <a class="brand" href="../">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <ellipse cx="16" cy="16" rx="14" ry="8" fill="none" stroke="currentColor" stroke-width="2"
+          transform="rotate(-25 16 16)" style="color:var(--accent)" />
+        <circle cx="9" cy="19" r="3" fill="currentColor" style="color:var(--accent)" />
+        <circle cx="21" cy="13" r="1.6" fill="currentColor" />
+      </svg>
+      periapsis
+    </a>
+    <span class="badge-ver">v1.0.1</span>
+    <div class="spacer"></div>
+    <div class="search-wrap">
+      <i class="bi bi-search"></i>
+      <input id="searchInput" type="search" placeholder="Search the docs" autocomplete="off"
+        aria-label="Search the docs">
+      <kbd>/</kbd>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+    <a class="icon-btn" href="https://github.com/Evank2004/periapsis" target="_blank" rel="noopener"
+      aria-label="GitHub repository"><i class="bi bi-github"></i></a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle theme"></button>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Documentation">
+      <h6>Welcome</h6>
+<a href="../">Introduction</a>
+<h6>Getting started</h6>
+<a href="../getting-started/">Install and quick start</a>
+<a href="../concepts/">How it works</a>
+<h6>Building a fit</h6>
+<a href="../data/">Data</a>
+<a href="../fitting/">Fitting</a>
+<a href="../parameters/">Parameters</a>
+<h6>After the fit</h6>
+<a href="../results/">Results and plots</a>
+<a href="../orbit/">Orbit model</a>
+<h6>Examples</h6>
+<a href="../examples/">Examples</a>
+<h6>Reference</h6>
+<a href="../reference/" class="active" aria-current="page">Reference</a>
+    </nav>
+    <aside class="toc" id="toc" aria-label="On this page">
+      <h6>On this page</h6>
+<a class="level-2" href="#troubleshooting">Troubleshooting</a>
+<a class="level-3" href="#common-questions">Common questions</a>
+<a class="level-2" href="#glossary">Glossary</a>
+<a class="level-2" href="#citing-credits">Citing &amp; credits</a>
+    </aside>
+    <main>
+      <div class="content">
+        <section id="page-reference">
+          <h1 id="reference">Reference</h1>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>What it means and what to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Sampled parameters must have an explicit or implicit prior defined</code></td>
+<td>A parameter you asked to sample has no prior, and none of your other priors can produce it. Add a prior for it, or for a parameter it can be computed from.</td>
+</tr>
+<tr>
+<td><code>Some priors are contradictory and must be removed or replaced with a Bounds</code></td>
+<td>Two or more of your priors both pin down the same quantity. Remove one, or turn it into a <code>Bounds</code> so it only restricts rather than samples.</td>
+</tr>
+<tr>
+<td><code>Some priors are not reachable from the sampled parameters and will be ignored</code></td>
+<td>A warning. A prior you gave doesn't connect to anything being sampled. Check for typos or add the parameter it relates to.</td>
+</tr>
+<tr>
+<td><code>Sampled parameters cannot be fixed</code></td>
+<td>You gave a <code>FixedPrior</code> for something that is also in <code>sample_params</code>. Remove one.</td>
+</tr>
+<tr>
+<td><code>Missing units for ... data</code></td>
+<td>The <code>units</code> dictionary is missing a key. Astrometry needs <code>t, x, y, x_err, y_err</code>; RV needs <code>t, rv, rv_err</code>; Gaia needs <code>t, x, err</code>.</td>
+</tr>
+<tr>
+<td><code>`system` must be provided ... '1', '2', or 'relative'</code></td>
+<td>Every data set needs <code>system=</code>.</td>
+</tr>
+<tr>
+<td><code>Cannot determine unit or dimension for parameter ...</code></td>
+<td>You gave a prior on something that can't be given units from your data, for example a position-based parameter when no astrometry unit exists.</td>
+</tr>
+<tr>
+<td><code>... requires sampled_params to define 'P', 'e', and 'Tp'</code></td>
+<td>The linear fitters need period, eccentricity and time of periapsis (or parameters that convert to them) in the sampled set.</td>
+</tr>
+<tr>
+<td><code>The chain is shorter than 50 times the integrated autocorrelation time</code></td>
+<td>emcee warning: the MCMC has not run long enough. Increase <code>niter</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="common-questions">Common questions</h3>
+<ul>
+<li>My posterior has two peaks in the period.<br />
+    That usually means your data sampling can't tell two periods apart.
+    It is a real feature of the data, not a bug. Nested sampling handles
+    it well. More observations at the right phase break the degeneracy.</li>
+<li>My fit is stuck or gives nonsense with MCMC.<br />
+    Tighten the period prior, give the sampler a better start, or use a
+    linear or nested-sampling fitter.</li>
+<li>My reduced χ² is much larger than 1.<br />
+    Add a <a href="../fitting/#nuisance">jitter</a> term, check that your error bars are
+    right, and confirm you've used the correct <code>system</code> labels.</li>
+<li>I get masses of NaN.<br />
+    Converting a sky orbit in angular units to physical size requires a
+    <code>distance</code> or <code>parallax</code>, and a mass for the visible star is needed
+    to get the companion's mass.</li>
+</ul>
+<h2 id="glossary">Glossary</h2>
+<ul>
+<li>Astrometry<br />
+    Precise measurement of where a star is on the sky, and how that
+    position changes over time.</li>
+<li>Radial velocity (RV)<br />
+    The speed at which a star moves toward or away from us, measured
+    from the Doppler shift of its light.</li>
+<li>Binary system<br />
+    Two objects bound by gravity, orbiting a shared center of mass.</li>
+<li>Barycenter<br />
+    The center of mass of the system. Both bodies orbit it.</li>
+<li>Periapsis / apoapsis<br />
+    The points of an orbit where the two bodies are closest / farthest
+    from each other.</li>
+<li>Compact object<br />
+    A dense stellar remnant: a white dwarf, neutron star or black hole.</li>
+<li>Keplerian orbit<br />
+    An orbit described by Kepler's laws: a perfect ellipse traced by two
+    bodies that only interact through gravity.</li>
+<li>Prior<br />
+    What you assume about a parameter before looking at the data.</li>
+<li>Posterior<br />
+    What you believe about a parameter after combining the prior with
+    the data. It's the output of a Bayesian fit.</li>
+<li>MCMC<br />
+    Markov Chain Monte Carlo. A way to map out a posterior by taking
+    many random steps that tend toward likely values.</li>
+<li>Nested sampling<br />
+    An alternative way to map out a posterior that works through the
+    whole prior range, good for several peaks.</li>
+<li>Walker<br />
+    One of many parallel explorers in an ensemble MCMC.</li>
+<li>Periodogram<br />
+    A tool for finding repeating signals in unevenly spaced data.
+    periapsis uses it to guess the period.</li>
+<li>Parallax<br />
+    The small yearly shift in a star's apparent position caused by
+    Earth's orbit. Closer stars shift more, so it measures distance.</li>
+<li>Proper motion<br />
+    A star's steady drift across the sky.</li>
+<li>Mass function<br />
+    A combination of masses fixed by radial velocity data alone. It sets
+    a lower limit on the companion's mass.</li>
+<li>χ² (chi-squared)<br />
+    A measure of how far a model is from the data, in units of the
+    measurement errors.</li>
+<li>Jitter<br />
+    Extra scatter beyond the quoted errors, caused by stellar activity
+    or instrument effects.</li>
+<li>Gaia<br />
+    The European Space Agency's mission that has measured positions,
+    motions and distances for billions of stars.</li>
+</ul>
+<p><a id="citing"></a></p>
+<h2 id="citing-credits">Citing &amp; credits</h2>
+<p>If you use <code>periapsis</code>, please cite <a href="https://scixplorer.org/abs/2026arXiv261134753K/abstract">our paper</a>, E. Kerr, et al. (2026):</p>
+<pre><code class="language-bibtex">@ARTICLE{2026arXiv261134753K,
+       author = {{Kerr}, Evan and {Whitaker}, Matthew and {Seth}, Anil and {Strader}, Jay and {H{\&quot;a}berle}, Maximilian and {Kamann}, Sebastian},
+        title = &quot;{periapsis: A Comprehensive Orbital Fitting Package}&quot;,
+      journal = {arXiv e-prints},
+     keywords = {Solar and Stellar Astrophysics, Earth and Planetary Astrophysics, Instrumentation and Methods for Astrophysics},
+         year = 2026,
+        month = nov,
+          eid = {arXiv:2611.34753},
+        pages = {arXiv:2611.34753},
+          doi = {10.48550/arXiv.2611.34753},
+archivePrefix = {arXiv},
+       eprint = {2611.34753},
+ primaryClass = {astro-ph.SR},
+       adsurl = {https://scixplorer.org/abs/2026arXiv261134753K},
+      adsnote = {Provided by the SAO/NASA Astrophysics Data System}
+}
+</code></pre>
+<p>periapsis was created by <strong>Evan Kerr</strong> and <strong>Matthew Whitaker</strong> at the
+University of Utah, in the research group of <strong>Prof. Anil Seth</strong>. It builds
+on <a href="https://emcee.readthedocs.io">emcee</a>,
+<a href="https://johannesbuchner.github.io/UltraNest/">UltraNest</a>,
+<a href="https://www.astropy.org">astropy</a>, <a href="https://scipy.org">SciPy</a> and
+<a href="https://corner.readthedocs.io">corner</a>. It is released under the MIT
+license.</p>
+<p>Found a bug or have a question? <a href="https://github.com/Evank2004/periapsis/issues">Open an issue on
+GitHub</a> or write to
+<a href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#101;&#118;&#97;&#110;&#46;&#107;&#101;&#114;&#114;&#64;&#117;&#116;&#97;&#104;&#46;&#101;&#100;&#117;">&#101;&#118;&#97;&#110;&#46;&#107;&#101;&#114;&#114;&#64;&#117;&#116;&#97;&#104;&#46;&#101;&#100;&#117;</a>.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>window.SEARCH_INDEX = [{"title": "periapsis", "hint": "Page", "href": "../", "text": "periapsis"}, {"title": "Citations", "hint": "periapsis", "href": "../#citations", "text": "citations"}, {"title": "What periapsis does", "hint": "periapsis", "href": "../#what-periapsis-does", "text": "what periapsis does"}, {"title": "Features", "hint": "periapsis", "href": "../#features", "text": "features"}, {"title": "Explore an orbit", "hint": "periapsis", "href": "../#explore-an-orbit", "text": "explore an orbit"}, {"title": "Getting started", "hint": "Page", "href": "../getting-started/", "text": "getting started"}, {"title": "Installation", "hint": "Getting started", "href": "../getting-started/#installation", "text": "installation"}, {"title": "From source", "hint": "Getting started", "href": "../getting-started/#from-source", "text": "from source"}, {"title": "Quick start", "hint": "Getting started", "href": "../getting-started/#quick-start", "text": "quick start"}, {"title": "Joint astrometry and radial velocity", "hint": "Getting started", "href": "../getting-started/#joint-astrometry-and-radial-velocity", "text": "joint astrometry and radial velocity"}, {"title": "How it works", "hint": "Page", "href": "../concepts/", "text": "how it works"}, {"title": "From orbit to measurements", "hint": "How it works", "href": "../concepts/#from-orbit-to-measurements", "text": "from orbit to measurements"}, {"title": "Full and linearized fitters", "hint": "How it works", "href": "../concepts/#full-and-linearized-fitters", "text": "full and linearized fitters"}, {"title": "Units and conventions", "hint": "How it works", "href": "../concepts/#units-and-conventions", "text": "units and conventions"}, {"title": "Bodies and reference time", "hint": "How it works", "href": "../concepts/#bodies-and-reference-time", "text": "bodies and reference time"}, {"title": "Data", "hint": "Page", "href": "../data/", "text": "data"}, {"title": "Data classes", "hint": "Data", "href": "../data/#data-classes", "text": "data classes"}, {"title": "RadialVelocityData", "hint": "Data", "href": "../data/#radialvelocitydata", "text": "radialvelocitydata"}, {"title": "AstrometryData", "hint": "Data", "href": "../data/#astrometrydata", "text": "astrometrydata"}, {"title": "GaiaData", "hint": "Data", "href": "../data/#gaiadata", "text": "gaiadata"}, {"title": "JointData", "hint": "Data", "href": "../data/#jointdata", "text": "jointdata"}, {"title": "Fitting an orbit", "hint": "Page", "href": "../fitting/", "text": "fitting an orbit"}, {"title": "Priors", "hint": "Fitting an orbit", "href": "../fitting/#priors", "text": "priors"}, {"title": "Priors on derived parameters", "hint": "Fitting an orbit", "href": "../fitting/#priors-on-derived-parameters", "text": "priors on derived parameters"}, {"title": "Choosing priors wisely", "hint": "Fitting an orbit", "href": "../fitting/#choosing-priors-wisely", "text": "choosing priors wisely"}, {"title": "Fitters", "hint": "Fitting an orbit", "href": "../fitting/#fitters", "text": "fitters"}, {"title": "Which one should I use?", "hint": "Fitting an orbit", "href": "../fitting/#which-one-should-i-use", "text": "which one should i use?"}, {"title": "UltranestLinearFitter", "hint": "Fitting an orbit", "href": "../fitting/#ultranestlinearfitter", "text": "ultranestlinearfitter"}, {"title": "UltranestFitter", "hint": "Fitting an orbit", "href": "../fitting/#ultranestfitter", "text": "ultranestfitter"}, {"title": "MCMCLinearFitter", "hint": "Fitting an orbit", "href": "../fitting/#mcmclinearfitter", "text": "mcmclinearfitter"}, {"title": "MCMCFitter", "hint": "Fitting an orbit", "href": "../fitting/#mcmcfitter", "text": "mcmcfitter"}, {"title": "Initial guesses", "hint": "Fitting an orbit", "href": "../fitting/#initial-guesses", "text": "initial guesses"}, {"title": "Jitter, offsets \u0026 trends", "hint": "Fitting an orbit", "href": "../fitting/#jitter-offsets-trends", "text": "jitter, offsets \u0026 trends"}, {"title": "Jitter", "hint": "Fitting an orbit", "href": "../fitting/#jitter", "text": "jitter"}, {"title": "Instrument offsets", "hint": "Fitting an orbit", "href": "../fitting/#instrument-offsets", "text": "instrument offsets"}, {"title": "Trends", "hint": "Fitting an orbit", "href": "../fitting/#trends", "text": "trends"}, {"title": "Flux ratios", "hint": "Fitting an orbit", "href": "../fitting/#flux-ratios", "text": "flux ratios"}, {"title": "Companion mass", "hint": "Fitting an orbit", "href": "../fitting/#companion-mass", "text": "companion mass"}, {"title": "Null hypothesis", "hint": "Fitting an orbit", "href": "../fitting/#null-hypothesis", "text": "null hypothesis"}, {"title": "Parameters", "hint": "Page", "href": "../parameters/", "text": "parameters"}, {"title": "Choosing parameters", "hint": "Parameters", "href": "../parameters/#choosing-parameters", "text": "choosing parameters"}, {"title": "What do I need to provide?", "hint": "Parameters", "href": "../parameters/#what-do-i-need-to-provide", "text": "what do i need to provide?"}, {"title": "Parameter reference", "hint": "Parameters", "href": "../parameters/#parameter-reference", "text": "parameter reference"}, {"title": "Results and plots", "hint": "Page", "href": "../results/", "text": "results and plots"}, {"title": "Results \u0026 diagnostics", "hint": "Results and plots", "href": "../results/#results-diagnostics", "text": "results \u0026 diagnostics"}, {"title": "FitResults", "hint": "Results and plots", "href": "../results/#fitresults", "text": "fitresults"}, {"title": "Statistics", "hint": "Results and plots", "href": "../results/#statistics", "text": "statistics"}, {"title": "Checking MCMC convergence", "hint": "Results and plots", "href": "../results/#checking-mcmc-convergence", "text": "checking mcmc convergence"}, {"title": "Plots", "hint": "Results and plots", "href": "../results/#plots", "text": "plots"}, {"title": "Orbit model", "hint": "Page", "href": "../orbit/", "text": "orbit model"}, {"title": "The Orbit class", "hint": "Orbit model", "href": "../orbit/#the-orbit-class", "text": "the orbit class"}, {"title": "Examples", "hint": "Page", "href": "../examples/", "text": "examples"}, {"title": "Reference", "hint": "Page", "href": "../reference/", "text": "reference"}, {"title": "Troubleshooting", "hint": "Reference", "href": "../reference/#troubleshooting", "text": "troubleshooting"}, {"title": "Common questions", "hint": "Reference", "href": "../reference/#common-questions", "text": "common questions"}, {"title": "Glossary", "hint": "Reference", "href": "../reference/#glossary", "text": "glossary"}, {"title": "Citing \u0026 credits", "hint": "Reference", "href": "../reference/#citing-credits", "text": "citing \u0026 credits"}];</script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="../parameters.js"></script>
+  <script src="../docs.js"></script>
+</body>
+
+</html>

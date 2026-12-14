@@ -1,6 +1,8 @@
 # periapsis
 
-Package for efficiently modeling and fitting orbits with various parameterizations and priors with support for data from a variety of sources.
+Package for efficiently modeling and fitting orbits with various parameterizations and priors with support for data from a variety of sources. 
+
+**Documentation:** [periapsis documentation](https://evank2004.github.io/periapsis/)
 
 ## Installing
 

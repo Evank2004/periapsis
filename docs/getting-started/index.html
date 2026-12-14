@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Getting started</title>
+  <meta name="description"
+    content="Documentation for periapsis, an open-source Python package for fitting orbits to astrometry and radial velocity data.">
+  <link rel="icon" href="../favicon.svg">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link href="../docs.css" rel="stylesheet">
+</head>
+
+<body data-root="..">
+  <header class="topbar">
+    <button class="icon-btn" id="menuBtn" aria-label="Menu"><i class="bi bi-list"></i></button>
+    <a class="brand" href="../">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <ellipse cx="16" cy="16" rx="14" ry="8" fill="none" stroke="currentColor" stroke-width="2"
+          transform="rotate(-25 16 16)" style="color:var(--accent)" />
+        <circle cx="9" cy="19" r="3" fill="currentColor" style="color:var(--accent)" />
+        <circle cx="21" cy="13" r="1.6" fill="currentColor" />
+      </svg>
+      periapsis
+    </a>
+    <span class="badge-ver">v1.0.1</span>
+    <div class="spacer"></div>
+    <div class="search-wrap">
+      <i class="bi bi-search"></i>
+      <input id="searchInput" type="search" placeholder="Search the docs" autocomplete="off"
+        aria-label="Search the docs">
+      <kbd>/</kbd>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+    <a class="icon-btn" href="https://github.com/Evank2004/periapsis" target="_blank" rel="noopener"
+      aria-label="GitHub repository"><i class="bi bi-github"></i></a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle theme"></button>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Documentation">
+      <h6>Welcome</h6>
+<a href="../">Introduction</a>
+<h6>Getting started</h6>
+<a href="../getting-started/" class="active" aria-current="page">Install and quick start</a>
+<a href="../concepts/">How it works</a>
+<h6>Building a fit</h6>
+<a href="../data/">Data</a>
+<a href="../fitting/">Fitting</a>
+<a href="../parameters/">Parameters</a>
+<h6>After the fit</h6>
+<a href="../results/">Results and plots</a>
+<a href="../orbit/">Orbit model</a>
+<h6>Examples</h6>
+<a href="../examples/">Examples</a>
+<h6>Reference</h6>
+<a href="../reference/">Reference</a>
+    </nav>
+    <aside class="toc" id="toc" aria-label="On this page">
+      <h6>On this page</h6>
+<a class="level-2" href="#installation">Installation</a>
+<a class="level-3" href="#from-source">From source</a>
+<a class="level-2" href="#quick-start">Quick start</a>
+<a class="level-3" href="#joint-astrometry-and-radial-velocity">Joint astrometry and radial velocity</a>
+    </aside>
+    <main>
+      <div class="content">
+        <section id="page-getting-started">
+          <h1 id="getting-started">Getting started</h1>
+<h2 id="installation">Installation</h2>
+<p><code>periapsis</code> requires Python 3.11 or newer.</p>
+<pre><code class="language-bash">pip install periapsis
+</code></pre>
+<p>This also installs its dependencies: <code>numpy</code>, <code>scipy</code>, <code>astropy</code>,
+<code>matplotlib</code>, <code>corner</code>, <code>emcee</code> and <code>ultranest</code>.</p>
+<h3 id="from-source">From source</h3>
+<pre><code class="language-bash">git clone https://github.com/Evank2004/periapsis
+cd periapsis
+pip install -e .
+</code></pre>
+<p>The usual convention is to import it as <code>p</code>:</p>
+<pre><code class="language-python">import periapsis as p
+</code></pre>
+<h2 id="quick-start">Quick start</h2>
+<p>The shortest path to an orbit: radial velocity measurements of one star,
+fit with the linearized nested-sampling fitter. You supply three arrays:
+observation times, velocities and velocity uncertainties.</p>
+<pre><code class="language-python">import numpy as np
+import periapsis as p
+
+# your measurements (here: times in years, velocities in km/s)
+t, rv, rv_err = np.loadtxt(&quot;my_star.txt&quot;, unpack=True)
+
+data = p.RadialVelocityData(
+    t, rv, rv_err,
+    units={&quot;t&quot;: &quot;yr&quot;, &quot;rv&quot;: &quot;km/s&quot;, &quot;rv_err&quot;: &quot;km/s&quot;},
+    system=1,                      # these velocities belong to body 1
+)
+
+fitter = p.UltranestLinearFitter(
+    P=p.LogUniformPrior(1, 100),   # period, in years (the unit of t)
+    e=p.UniformPrior(0, 0.99),     # eccentricity
+    t0=p.UniformPrior(-0.5,0.5),    # time of periapsis / period
+)
+
+results = fitter.fit(data, rng=np.random.default_rng(0))
+
+results # displays a table of parameter results in a notebook
+p.all_stats(results, data)         # goodness of fit, intervals, significance
+p.corner_plot(results)             # posterior distributions
+</code></pre>
+<p>You only gave priors for the three <em>non-linear</em> parameters (<code>P</code>, <code>e</code>,
+<code>Tp</code>). periapsis solved for the rest (<code>gamma</code>, and the velocity
+constants <code>h1</code> and <code>c1</code> that encode the amplitude and orientation)
+analytically at every step. See <a href="../concepts/#how-it-works">How it works</a> for why
+that is a good idea.</p>
+<h3 id="joint-astrometry-and-radial-velocity">Joint astrometry and radial velocity</h3>
+<p>Combine data sets in a <code>JointData</code>. Here the astrometry is in
+milliarcseconds, so periapsis needs a distance or parallax to turn angular sizes
+into physical ones. That connects the sky orbit to the velocities.</p>
+<pre><code class="language-python">data = p.JointData([
+    p.AstrometryData(
+        t_astro, x, y, x_err, y_err,
+        plxf_x=plx_factor_x, plxf_y=plx_factor_y,   # parallax factors (optional)
+        units={&quot;t&quot;: &quot;yr&quot;, &quot;x&quot;: &quot;mas&quot;, &quot;y&quot;: &quot;mas&quot;, &quot;x_err&quot;: &quot;mas&quot;, &quot;y_err&quot;: &quot;mas&quot;},
+        system=1,
+    ),
+    p.RadialVelocityData(
+        t_rv, rv, rv_err,
+        units={&quot;t&quot;: &quot;yr&quot;, &quot;rv&quot;: &quot;km/s&quot;, &quot;rv_err&quot;: &quot;km/s&quot;},
+        system=1,
+    ),
+])
+
+fitter = p.UltranestLinearFitter(
+    P=p.LogUniformPrior(1, 50, unit='yr'), #prior unit can be specified
+    e=p.UniformPrior(0, 0.99),
+    Tp=p.UniformPrior(-2, 8)
+) # The linear fitter will automatically solve for parallax
+
+results = fitter.fit(data, rng=np.random.default_rng(0))
+stats, fit_summary = p.all_stats(results, data)
+
+p.all_plots(results, data) # All plots offered 
+</code></pre>
+<div class="callout warn">
+<p><span class="t">Heads up</span> Time <code>t</code> must use the same unit in every
+data set inside a <code>JointData</code>. </p>
+</div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>window.SEARCH_INDEX = [{"title": "periapsis", "hint": "Page", "href": "../", "text": "periapsis"}, {"title": "Citations", "hint": "periapsis", "href": "../#citations", "text": "citations"}, {"title": "What periapsis does", "hint": "periapsis", "href": "../#what-periapsis-does", "text": "what periapsis does"}, {"title": "Features", "hint": "periapsis", "href": "../#features", "text": "features"}, {"title": "Explore an orbit", "hint": "periapsis", "href": "../#explore-an-orbit", "text": "explore an orbit"}, {"title": "Getting started", "hint": "Page", "href": "../getting-started/", "text": "getting started"}, {"title": "Installation", "hint": "Getting started", "href": "../getting-started/#installation", "text": "installation"}, {"title": "From source", "hint": "Getting started", "href": "../getting-started/#from-source", "text": "from source"}, {"title": "Quick start", "hint": "Getting started", "href": "../getting-started/#quick-start", "text": "quick start"}, {"title": "Joint astrometry and radial velocity", "hint": "Getting started", "href": "../getting-started/#joint-astrometry-and-radial-velocity", "text": "joint astrometry and radial velocity"}, {"title": "How it works", "hint": "Page", "href": "../concepts/", "text": "how it works"}, {"title": "From orbit to measurements", "hint": "How it works", "href": "../concepts/#from-orbit-to-measurements", "text": "from orbit to measurements"}, {"title": "Full and linearized fitters", "hint": "How it works", "href": "../concepts/#full-and-linearized-fitters", "text": "full and linearized fitters"}, {"title": "Units and conventions", "hint": "How it works", "href": "../concepts/#units-and-conventions", "text": "units and conventions"}, {"title": "Bodies and reference time", "hint": "How it works", "href": "../concepts/#bodies-and-reference-time", "text": "bodies and reference time"}, {"title": "Data", "hint": "Page", "href": "../data/", "text": "data"}, {"title": "Data classes", "hint": "Data", "href": "../data/#data-classes", "text": "data classes"}, {"title": "RadialVelocityData", "hint": "Data", "href": "../data/#radialvelocitydata", "text": "radialvelocitydata"}, {"title": "AstrometryData", "hint": "Data", "href": "../data/#astrometrydata", "text": "astrometrydata"}, {"title": "GaiaData", "hint": "Data", "href": "../data/#gaiadata", "text": "gaiadata"}, {"title": "JointData", "hint": "Data", "href": "../data/#jointdata", "text": "jointdata"}, {"title": "Fitting an orbit", "hint": "Page", "href": "../fitting/", "text": "fitting an orbit"}, {"title": "Priors", "hint": "Fitting an orbit", "href": "../fitting/#priors", "text": "priors"}, {"title": "Priors on derived parameters", "hint": "Fitting an orbit", "href": "../fitting/#priors-on-derived-parameters", "text": "priors on derived parameters"}, {"title": "Choosing priors wisely", "hint": "Fitting an orbit", "href": "../fitting/#choosing-priors-wisely", "text": "choosing priors wisely"}, {"title": "Fitters", "hint": "Fitting an orbit", "href": "../fitting/#fitters", "text": "fitters"}, {"title": "Which one should I use?", "hint": "Fitting an orbit", "href": "../fitting/#which-one-should-i-use", "text": "which one should i use?"}, {"title": "UltranestLinearFitter", "hint": "Fitting an orbit", "href": "../fitting/#ultranestlinearfitter", "text": "ultranestlinearfitter"}, {"title": "UltranestFitter", "hint": "Fitting an orbit", "href": "../fitting/#ultranestfitter", "text": "ultranestfitter"}, {"title": "MCMCLinearFitter", "hint": "Fitting an orbit", "href": "../fitting/#mcmclinearfitter", "text": "mcmclinearfitter"}, {"title": "MCMCFitter", "hint": "Fitting an orbit", "href": "../fitting/#mcmcfitter", "text": "mcmcfitter"}, {"title": "Initial guesses", "hint": "Fitting an orbit", "href": "../fitting/#initial-guesses", "text": "initial guesses"}, {"title": "Jitter, offsets \u0026 trends", "hint": "Fitting an orbit", "href": "../fitting/#jitter-offsets-trends", "text": "jitter, offsets \u0026 trends"}, {"title": "Jitter", "hint": "Fitting an orbit", "href": "../fitting/#jitter", "text": "jitter"}, {"title": "Instrument offsets", "hint": "Fitting an orbit", "href": "../fitting/#instrument-offsets", "text": "instrument offsets"}, {"title": "Trends", "hint": "Fitting an orbit", "href": "../fitting/#trends", "text": "trends"}, {"title": "Flux ratios", "hint": "Fitting an orbit", "href": "../fitting/#flux-ratios", "text": "flux ratios"}, {"title": "Companion mass", "hint": "Fitting an orbit", "href": "../fitting/#companion-mass", "text": "companion mass"}, {"title": "Null hypothesis", "hint": "Fitting an orbit", "href": "../fitting/#null-hypothesis", "text": "null hypothesis"}, {"title": "Parameters", "hint": "Page", "href": "../parameters/", "text": "parameters"}, {"title": "Choosing parameters", "hint": "Parameters", "href": "../parameters/#choosing-parameters", "text": "choosing parameters"}, {"title": "What do I need to provide?", "hint": "Parameters", "href": "../parameters/#what-do-i-need-to-provide", "text": "what do i need to provide?"}, {"title": "Parameter reference", "hint": "Parameters", "href": "../parameters/#parameter-reference", "text": "parameter reference"}, {"title": "Results and plots", "hint": "Page", "href": "../results/", "text": "results and plots"}, {"title": "Results \u0026 diagnostics", "hint": "Results and plots", "href": "../results/#results-diagnostics", "text": "results \u0026 diagnostics"}, {"title": "FitResults", "hint": "Results and plots", "href": "../results/#fitresults", "text": "fitresults"}, {"title": "Statistics", "hint": "Results and plots", "href": "../results/#statistics", "text": "statistics"}, {"title": "Checking MCMC convergence", "hint": "Results and plots", "href": "../results/#checking-mcmc-convergence", "text": "checking mcmc convergence"}, {"title": "Plots", "hint": "Results and plots", "href": "../results/#plots", "text": "plots"}, {"title": "Orbit model", "hint": "Page", "href": "../orbit/", "text": "orbit model"}, {"title": "The Orbit class", "hint": "Orbit model", "href": "../orbit/#the-orbit-class", "text": "the orbit class"}, {"title": "Examples", "hint": "Page", "href": "../examples/", "text": "examples"}, {"title": "Reference", "hint": "Page", "href": "../reference/", "text": "reference"}, {"title": "Troubleshooting", "hint": "Reference", "href": "../reference/#troubleshooting", "text": "troubleshooting"}, {"title": "Common questions", "hint": "Reference", "href": "../reference/#common-questions", "text": "common questions"}, {"title": "Glossary", "hint": "Reference", "href": "../reference/#glossary", "text": "glossary"}, {"title": "Citing \u0026 credits", "hint": "Reference", "href": "../reference/#citing-credits", "text": "citing \u0026 credits"}];</script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="../parameters.js"></script>
+  <script src="../docs.js"></script>
+</body>
+
+</html>

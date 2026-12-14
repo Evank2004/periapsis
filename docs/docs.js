@@ -8,8 +8,7 @@
   /* ---------- theme ---------- */
   const root = document.documentElement;
   const saved = localStorage.getItem("periapsis-theme");
-  const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
-  root.dataset.theme = saved || (prefersDark ? "dark" : "light");
+  root.dataset.theme = saved || "dark";
   const themeBtn = $("#themeBtn");
   function syncThemeIcon() {
     themeBtn.innerHTML = root.dataset.theme === "dark" ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon-stars"></i>';
@@ -143,7 +142,7 @@
     setTimeout(() => card.classList.remove("flash"), 1800);
     return true;
   }
-  renderParams();
+  if (paramRoot) renderParams();
   enhanceCode();
 
   /* ---------- heading anchors ---------- */
@@ -158,47 +157,32 @@
   });
   addEventListener("load", () => { if (location.hash.startsWith("#param-")) setTimeout(() => goToParam(location.hash.slice(1)), 150); });
 
-  /* ---------- sidebar + toc scrollspy ---------- */
-  const sections = $$(".content section[id]");
-  const sideLinks = $$("#sidebar a");
+  /* ---------- page toc ---------- */
   const tocBox = $("#toc");
-  let currentSection = null;
-  function buildToc(sec) {
-    const hs = $$("h3", sec).filter((h) => h.id && !h.closest(".param"));
-    tocBox.innerHTML = hs.length ? `<h6>On this page</h6>` + hs.map((h) => `<a href="#${h.id}">${esc(h.childNodes[0].textContent)}</a>`).join("") : "";
-  }
+  const headings = $$(".content h2, .content h3").filter((h) => h.id && !h.closest(".param"));
   function spy() {
     const y = innerHeight * 0.3;
-    let cur = sections[0];
-    sections.forEach((s) => { if (s.getBoundingClientRect().top <= y) cur = s; });
-    if (cur !== currentSection) {
-      currentSection = cur;
-      sideLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + cur.id));
-      const act = $("#sidebar a.active"); if (act) act.scrollIntoView({ block: "nearest" });
-      buildToc(cur);
-    }
-    const hs = $$("h3", cur).filter((h) => h.id && !h.closest(".param"));
-    let curH = null;
-    hs.forEach((h) => { if (h.getBoundingClientRect().top <= y) curH = h; });
-    $$("#toc a").forEach((a) => a.classList.toggle("active", curH && a.getAttribute("href") === "#" + curH.id));
+    let active = null;
+    headings.forEach((heading) => {
+      if (heading.getBoundingClientRect().top <= y) active = heading;
+    });
+    $$("#toc a").forEach((link) => {
+      link.classList.toggle("active", active && link.getAttribute("href") === "#" + active.id);
+    });
   }
-  addEventListener("scroll", spy, { passive: true });
-  addEventListener("resize", spy);
-  spy();
+  if (tocBox) {
+    addEventListener("scroll", spy, { passive: true });
+    addEventListener("resize", spy);
+    spy();
+  }
 
   /* ---------- search ---------- */
   const input = $("#searchInput"), results = $("#searchResults");
-  const index = [];
-  sections.forEach((s) => {
-    const h2 = $("h2", s);
-    index.push({ title: h2.childNodes[0].textContent, hint: "Section", href: "#" + s.id, text: h2.textContent.toLowerCase() });
-    $$("h3", s).filter((h) => !h.closest(".param")).forEach((h) => {
-      index.push({ title: h.childNodes[0].textContent, hint: h2.childNodes[0].textContent, href: "#" + h.id, text: h.textContent.toLowerCase() });
-    });
-  });
+  const rootPath = document.body.dataset.root;
+  const index = [...(window.SEARCH_INDEX || [])];
   PARAMETERS.forEach((p) => {
     index.push({
-      title: `${p.code}  ·  ${p.name}`, hint: "Parameter", href: "#param-" + p.code,
+      title: `${p.code}  ·  ${p.name}`, hint: "Parameter", href: `${rootPath}/parameters/#param-${p.code}`,
       text: [p.code, ...(p.variants || []), p.name, p.symbol].join(" ").toLowerCase(),
     });
   });
@@ -224,8 +208,11 @@
   results.addEventListener("click", (e) => {
     const a = e.target.closest("a[href]"); if (!a) return;
     results.classList.remove("show"); input.value = "";
-    const id = a.getAttribute("href").slice(1);
-    if (id.startsWith("param-")) { e.preventDefault(); goToParam(id); history.replaceState(null, "", "#" + id); }
+    const target = new URL(a.href, location.href);
+    if (target.pathname === location.pathname && target.hash.startsWith("#param-")) {
+      const id = target.hash.slice(1);
+      if (goToParam(id)) { e.preventDefault(); history.replaceState(null, "", target.hash); }
+    }
   });
   document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) results.classList.remove("show"); });
   document.addEventListener("keydown", (e) => {
@@ -283,7 +270,7 @@
     const a1 = P({ n: Math.cos(Om) * 1.9, e: Math.sin(Om) * 1.9 }), a2 = P({ n: -Math.cos(Om) * 1.9, e: -Math.sin(Om) * 1.9 });
     g.beginPath(); g.moveTo(...a1); g.lineTo(...a2); g.stroke(); g.setLineDash([]);
     // orbit
-    g.strokeStyle = blue; g.lineWidth = 2; g.beginPath();
+    g.strokeStyle = "#169C9C"; g.lineWidth = 2; g.beginPath();
     for (let k = 0; k <= 240; k++) { const [x, y] = P(sky((k / 240) * TAU, e, inc, om, Om)); k ? g.lineTo(x, y) : g.moveTo(x, y); }
     g.stroke();
     // periapsis
@@ -304,7 +291,7 @@
     g.fillStyle = "#8791ab"; g.font = "11px Inter, sans-serif";
     g.fillText("γ", 8, Y(0) + 4); g.fillText("phase →", pad + pw - 44, w - 8); g.fillText("velocity", 8, 16);
     const vel = (nu_) => Math.sin(inc) * (Math.cos(nu_ + om) + e * Math.cos(om));
-    g.strokeStyle = gold; g.lineWidth = 2; g.beginPath();
+    g.strokeStyle = "#169C9C"; g.lineWidth = 2; g.beginPath();
     for (let k = 0; k <= 240; k++) {
       const t = k / 240, nn = trueAnom(kepler(t * TAU, e), e);
       k ? g.lineTo(X(t), Y(vel(nn))) : g.moveTo(X(t), Y(vel(nn)));

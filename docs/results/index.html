@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Results and plots</title>
+  <meta name="description"
+    content="Documentation for periapsis, an open-source Python package for fitting orbits to astrometry and radial velocity data.">
+  <link rel="icon" href="../favicon.svg">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link href="../docs.css" rel="stylesheet">
+</head>
+
+<body data-root="..">
+  <header class="topbar">
+    <button class="icon-btn" id="menuBtn" aria-label="Menu"><i class="bi bi-list"></i></button>
+    <a class="brand" href="../">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <ellipse cx="16" cy="16" rx="14" ry="8" fill="none" stroke="currentColor" stroke-width="2"
+          transform="rotate(-25 16 16)" style="color:var(--accent)" />
+        <circle cx="9" cy="19" r="3" fill="currentColor" style="color:var(--accent)" />
+        <circle cx="21" cy="13" r="1.6" fill="currentColor" />
+      </svg>
+      periapsis
+    </a>
+    <span class="badge-ver">v1.0.1</span>
+    <div class="spacer"></div>
+    <div class="search-wrap">
+      <i class="bi bi-search"></i>
+      <input id="searchInput" type="search" placeholder="Search the docs" autocomplete="off"
+        aria-label="Search the docs">
+      <kbd>/</kbd>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+    <a class="icon-btn" href="https://github.com/Evank2004/periapsis" target="_blank" rel="noopener"
+      aria-label="GitHub repository"><i class="bi bi-github"></i></a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle theme"></button>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Documentation">
+      <h6>Welcome</h6>
+<a href="../">Introduction</a>
+<h6>Getting started</h6>
+<a href="../getting-started/">Install and quick start</a>
+<a href="../concepts/">How it works</a>
+<h6>Building a fit</h6>
+<a href="../data/">Data</a>
+<a href="../fitting/">Fitting</a>
+<a href="../parameters/">Parameters</a>
+<h6>After the fit</h6>
+<a href="../results/" class="active" aria-current="page">Results and plots</a>
+<a href="../orbit/">Orbit model</a>
+<h6>Examples</h6>
+<a href="../examples/">Examples</a>
+<h6>Reference</h6>
+<a href="../reference/">Reference</a>
+    </nav>
+    <aside class="toc" id="toc" aria-label="On this page">
+      <h6>On this page</h6>
+<a class="level-2" href="#results-diagnostics">Results &amp; diagnostics</a>
+<a class="level-3" href="#fitresults">FitResults</a>
+<a class="level-3" href="#statistics">Statistics</a>
+<a class="level-3" href="#checking-mcmc-convergence">Checking MCMC convergence</a>
+<a class="level-2" href="#plots">Plots</a>
+    </aside>
+    <main>
+      <div class="content">
+        <section id="page-results">
+          <h1 id="results-and-plots">Results and plots</h1>
+<p><a id="results"></a></p>
+<h2 id="results-diagnostics">Results &amp; diagnostics</h2>
+<h3 id="fitresults">FitResults</h3>
+<p><code>fitter.fit()</code> returns a <code>FitResults</code> object.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>results["P", "days"]</code></td>
+<td>Posterior samples for <code>P</code>, converted to a supported <code>astropy</code> unit. Other parameters can also be accessed when they were sampled or can be derived from the fit.</td>
+</tr>
+<tr>
+<td><code>results.median_params</code></td>
+<td>Medians of the parameters reported for this fit, including fixed or linear-solved values where applicable. This is not every parameter that could be derived.</td>
+</tr>
+<tr>
+<td><code>results.MAP_params</code></td>
+<td>Best sample according to the fitter: highest posterior probability for emcee, highest likelihood for UltraNest.</td>
+</tr>
+<tr>
+<td><code>results.param_names</code></td>
+<td>Names of the parameter sample arrays stored in the result; these may include linear-solved or derived values.</td>
+</tr>
+<tr>
+<td><code>results.null_hypothesis</code></td>
+<td>The no-companion fit, including its parameters, χ² and degrees of freedom.</td>
+</tr>
+<tr>
+<td><code>results.Ess</code></td>
+<td>Effective sample-size estimate from the backend; its meaning and format are sampler-specific.</td>
+</tr>
+<tr>
+<td><code>results.tau</code>, <code>results.mean_acceptance_fraction</code></td>
+<td>MCMC convergence diagnostics (emcee only).</td>
+</tr>
+<tr>
+<td><code>results.backend</code></td>
+<td><code>"emcee"</code> or <code>"ultranest"</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="statistics">Statistics</h3>
+<pre><code class="language-python">stats, fit_summary = p.all_stats(results, data)   # prints and returns two dictionaries
+intervals = p.credible_intervals(results)          # 1 and 2 sigma ranges per parameter
+red_chi2_values = p.red_chi2(results, data)
+delta_chi2_values = p.delta_chi2(results, data)
+</code></pre>
+<p><code>stats</code> contains goodness-of-fit and model-comparison values.
+<code>fit_summary</code> contains <code>MAP_params</code>, <code>median_params</code> and
+<code>credible_intervals</code>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>How to read it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stats["red_chi2_map"]</code>, <code>stats["red_chi2_med"]</code></td>
+<td>Reduced χ² for the best and median fits. Values near 1 are consistent with the quoted errors; a much larger value can indicate a poor fit or underestimated errors (consider <a href="../fitting/#nuisance">jitter</a>).</td>
+</tr>
+<tr>
+<td><code>stats["dof"]</code>, <code>stats["uwe_map"]</code>, <code>stats["uwe_med"]</code></td>
+<td>Degrees of freedom and unit-weight errors for the best and median fits.</td>
+</tr>
+<tr>
+<td><code>stats["delta_chi2_map"]</code>, <code>stats["delta_chi2_med"]</code></td>
+<td>Improvement in χ² over the no-companion fit; larger positive values mean a better fit relative to that null model.</td>
+</tr>
+<tr>
+<td><code>stats["p_value_map"]</code>, <code>stats["p_value_med"]</code></td>
+<td>P-values for the χ² comparison with the null model. Interpret them in light of the assumptions of that comparison.</td>
+</tr>
+<tr>
+<td><code>stats["sigma_significance"]</code></td>
+<td>The null model's standardized χ² offset, <code>(chi2_null - dof_null) / sqrt(2 * dof_null)</code>; it is not the significance of the orbit detection.</td>
+</tr>
+<tr>
+<td><code>fit_summary["credible_intervals"]</code></td>
+<td>For reported parameters: median and central 1σ and 2σ intervals.</td>
+</tr>
+<tr>
+<td><code>stats["Ess"]</code>, <code>stats["tau"]</code>, <code>stats["mean_acceptance_fraction"]</code></td>
+<td>MCMC-only fields in <code>stats</code> (emcee). <code>results.Ess</code> is also available for UltraNest.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code>all_stats</code> also prints the values as LaTeX, ready to paste into a
+paper. Pass <code>savepath=Path("out")</code> (a <code>pathlib.Path</code>) to write
+<code>stats.json</code> and <code>fit_results.json</code>.</p>
+<h3 id="checking-mcmc-convergence">Checking MCMC convergence</h3>
+<ul>
+<li><strong>Autocorrelation time</strong> (<code>tau</code>): how many steps the chain takes to
+    "forget" where it was. A chain should be at least about 50 times
+    longer than <code>tau</code>. emcee warns you when it isn't.</li>
+<li><strong>Effective sample size</strong> (<code>Ess</code>): the number of independent
+    samples. Hundreds or more per parameter is a good target.</li>
+<li><strong>Acceptance fraction</strong>: the share of proposed steps that were
+    accepted. Interpret it alongside the other diagnostics; there is no
+    single acceptance fraction that proves a chain has converged.</li>
+</ul>
+<p>If the chain has not converged, run it longer and inspect its mixing.
+Revisit the parameterization or choose another fitter if appropriate;
+change priors only when the scientific constraints justify doing so.</p>
+<h2 id="plots">Plots</h2>
+<p>Generate every relevant diagnostic and orbit plot at once, or pick the
+ones you want. Pass <code>savepath=</code> to save instead of just showing.</p>
+<pre><code class="language-python">p.all_plots(results, data)                 # everything that applies to this data
+p.corner_plot(results)                     # posteriors and correlations for reported parameters
+p.orbit_plot(results, data)                # the best-fit orbit against astrometry
+p.multi_orbit_plot(results, data, Nplot=100)   # many posterior draws overlaid
+</code></pre>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Plot</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>corner_plot</code></td>
+<td>Posterior distributions and pairwise correlations for the parameters stored in the fit results.</td>
+</tr>
+<tr>
+<td><code>posterior_over_prior</code></td>
+<td>The posterior compared to the prior, so you can see what the data taught you.</td>
+</tr>
+<tr>
+<td><code>distribution(results, "P")</code></td>
+<td>One parameter's posterior.</td>
+</tr>
+<tr>
+<td><code>mass_distribution</code></td>
+<td>The available mass posterior, preferring <code>M2</code> and falling back to <code>M1</code>, <code>minM2</code> or <code>minM1</code>.</td>
+</tr>
+<tr>
+<td><code>orbit_plot</code>, <code>sky_motion_plot</code>, <code>multi_orbit_plot</code></td>
+<td>The orbit and path of the star on the sky.</td>
+</tr>
+<tr>
+<td><code>mcmc_autocorrelation_plot</code>, <code>ess_distribution_plot</code></td>
+<td>MCMC convergence (emcee only).</td>
+</tr>
+<tr>
+<td><code>prior_dist_plot</code>, <code>prior_histogram_2d</code>, <code>prior_conditional_histogram_2d</code></td>
+<td>What your priors imply for each parameter, before seeing the data. Use them to check that your priors are sensible.</td>
+</tr>
+<tr>
+<td><code>rv_fit_plot</code>, <code>phase_fold_rv_plot</code></td>
+<td>Radial-velocity data and the fitted model over time or orbital phase.</td>
+</tr>
+<tr>
+<td><code>rv_multi_fit_plot</code>, <code>multi_phase_plot</code></td>
+<td>Posterior draws overlaid with the MAP and median radial-velocity fits, over time or orbital phase.</td>
+</tr>
+<tr>
+<td><code>astrometry_phase_plot</code>, <code>residuals_plot</code></td>
+<td>Astrometric residuals by orbital phase, or residuals over time for the available data.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Radial-velocity plots and <code>astrometry_phase_plot</code> are available from
+<code>periapsis.plotting</code>. <code>all_plots</code> calls the applicable fit and residual
+plots for you.</p>
+<p><code>prior_conditional_histogram_2d</code> takes sampled priors. Create them from
+the results object, then pass the samples and parameter names:</p>
+<pre><code class="language-python">from periapsis.plotting import prior_conditional_histogram_2d
+
+sampled_priors = results.sample_priors(np.random.RandomState(0), size=10_000)
+prior_conditional_histogram_2d(sampled_priors, &quot;P&quot;, &quot;e&quot;)
+</code></pre>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>window.SEARCH_INDEX = [{"title": "periapsis", "hint": "Page", "href": "../", "text": "periapsis"}, {"title": "Citations", "hint": "periapsis", "href": "../#citations", "text": "citations"}, {"title": "What periapsis does", "hint": "periapsis", "href": "../#what-periapsis-does", "text": "what periapsis does"}, {"title": "Features", "hint": "periapsis", "href": "../#features", "text": "features"}, {"title": "Explore an orbit", "hint": "periapsis", "href": "../#explore-an-orbit", "text": "explore an orbit"}, {"title": "Getting started", "hint": "Page", "href": "../getting-started/", "text": "getting started"}, {"title": "Installation", "hint": "Getting started", "href": "../getting-started/#installation", "text": "installation"}, {"title": "From source", "hint": "Getting started", "href": "../getting-started/#from-source", "text": "from source"}, {"title": "Quick start", "hint": "Getting started", "href": "../getting-started/#quick-start", "text": "quick start"}, {"title": "Joint astrometry and radial velocity", "hint": "Getting started", "href": "../getting-started/#joint-astrometry-and-radial-velocity", "text": "joint astrometry and radial velocity"}, {"title": "How it works", "hint": "Page", "href": "../concepts/", "text": "how it works"}, {"title": "From orbit to measurements", "hint": "How it works", "href": "../concepts/#from-orbit-to-measurements", "text": "from orbit to measurements"}, {"title": "Full and linearized fitters", "hint": "How it works", "href": "../concepts/#full-and-linearized-fitters", "text": "full and linearized fitters"}, {"title": "Units and conventions", "hint": "How it works", "href": "../concepts/#units-and-conventions", "text": "units and conventions"}, {"title": "Bodies and reference time", "hint": "How it works", "href": "../concepts/#bodies-and-reference-time", "text": "bodies and reference time"}, {"title": "Data", "hint": "Page", "href": "../data/", "text": "data"}, {"title": "Data classes", "hint": "Data", "href": "../data/#data-classes", "text": "data classes"}, {"title": "RadialVelocityData", "hint": "Data", "href": "../data/#radialvelocitydata", "text": "radialvelocitydata"}, {"title": "AstrometryData", "hint": "Data", "href": "../data/#astrometrydata", "text": "astrometrydata"}, {"title": "GaiaData", "hint": "Data", "href": "../data/#gaiadata", "text": "gaiadata"}, {"title": "JointData", "hint": "Data", "href": "../data/#jointdata", "text": "jointdata"}, {"title": "Fitting an orbit", "hint": "Page", "href": "../fitting/", "text": "fitting an orbit"}, {"title": "Priors", "hint": "Fitting an orbit", "href": "../fitting/#priors", "text": "priors"}, {"title": "Priors on derived parameters", "hint": "Fitting an orbit", "href": "../fitting/#priors-on-derived-parameters", "text": "priors on derived parameters"}, {"title": "Choosing priors wisely", "hint": "Fitting an orbit", "href": "../fitting/#choosing-priors-wisely", "text": "choosing priors wisely"}, {"title": "Fitters", "hint": "Fitting an orbit", "href": "../fitting/#fitters", "text": "fitters"}, {"title": "Which one should I use?", "hint": "Fitting an orbit", "href": "../fitting/#which-one-should-i-use", "text": "which one should i use?"}, {"title": "UltranestLinearFitter", "hint": "Fitting an orbit", "href": "../fitting/#ultranestlinearfitter", "text": "ultranestlinearfitter"}, {"title": "UltranestFitter", "hint": "Fitting an orbit", "href": "../fitting/#ultranestfitter", "text": "ultranestfitter"}, {"title": "MCMCLinearFitter", "hint": "Fitting an orbit", "href": "../fitting/#mcmclinearfitter", "text": "mcmclinearfitter"}, {"title": "MCMCFitter", "hint": "Fitting an orbit", "href": "../fitting/#mcmcfitter", "text": "mcmcfitter"}, {"title": "Initial guesses", "hint": "Fitting an orbit", "href": "../fitting/#initial-guesses", "text": "initial guesses"}, {"title": "Jitter, offsets \u0026 trends", "hint": "Fitting an orbit", "href": "../fitting/#jitter-offsets-trends", "text": "jitter, offsets \u0026 trends"}, {"title": "Jitter", "hint": "Fitting an orbit", "href": "../fitting/#jitter", "text": "jitter"}, {"title": "Instrument offsets", "hint": "Fitting an orbit", "href": "../fitting/#instrument-offsets", "text": "instrument offsets"}, {"title": "Trends", "hint": "Fitting an orbit", "href": "../fitting/#trends", "text": "trends"}, {"title": "Flux ratios", "hint": "Fitting an orbit", "href": "../fitting/#flux-ratios", "text": "flux ratios"}, {"title": "Companion mass", "hint": "Fitting an orbit", "href": "../fitting/#companion-mass", "text": "companion mass"}, {"title": "Null hypothesis", "hint": "Fitting an orbit", "href": "../fitting/#null-hypothesis", "text": "null hypothesis"}, {"title": "Parameters", "hint": "Page", "href": "../parameters/", "text": "parameters"}, {"title": "Choosing parameters", "hint": "Parameters", "href": "../parameters/#choosing-parameters", "text": "choosing parameters"}, {"title": "What do I need to provide?", "hint": "Parameters", "href": "../parameters/#what-do-i-need-to-provide", "text": "what do i need to provide?"}, {"title": "Parameter reference", "hint": "Parameters", "href": "../parameters/#parameter-reference", "text": "parameter reference"}, {"title": "Results and plots", "hint": "Page", "href": "../results/", "text": "results and plots"}, {"title": "Results \u0026 diagnostics", "hint": "Results and plots", "href": "../results/#results-diagnostics", "text": "results \u0026 diagnostics"}, {"title": "FitResults", "hint": "Results and plots", "href": "../results/#fitresults", "text": "fitresults"}, {"title": "Statistics", "hint": "Results and plots", "href": "../results/#statistics", "text": "statistics"}, {"title": "Checking MCMC convergence", "hint": "Results and plots", "href": "../results/#checking-mcmc-convergence", "text": "checking mcmc convergence"}, {"title": "Plots", "hint": "Results and plots", "href": "../results/#plots", "text": "plots"}, {"title": "Orbit model", "hint": "Page", "href": "../orbit/", "text": "orbit model"}, {"title": "The Orbit class", "hint": "Orbit model", "href": "../orbit/#the-orbit-class", "text": "the orbit class"}, {"title": "Examples", "hint": "Page", "href": "../examples/", "text": "examples"}, {"title": "Reference", "hint": "Page", "href": "../reference/", "text": "reference"}, {"title": "Troubleshooting", "hint": "Reference", "href": "../reference/#troubleshooting", "text": "troubleshooting"}, {"title": "Common questions", "hint": "Reference", "href": "../reference/#common-questions", "text": "common questions"}, {"title": "Glossary", "hint": "Reference", "href": "../reference/#glossary", "text": "glossary"}, {"title": "Citing \u0026 credits", "hint": "Reference", "href": "../reference/#citing-credits", "text": "citing \u0026 credits"}];</script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="../parameters.js"></script>
+  <script src="../docs.js"></script>
+</body>
+
+</html>

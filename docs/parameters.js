@@ -1,5 +1,5 @@
 /*
- * Parameter reference data. Edit this file to change the Parameters section of the docs.
+ * Parameter reference data. Edit this file to change the interactive Parameters page.
  *
  * Each entry:
  *   code      name used in code, e.g. "P" (also the id of the card: #param-P)
@@ -18,6 +18,7 @@
 const UNIT = {
   time: "time unit of your data (t)",
   pos: "position unit of your data (x), e.g. mas",
+  length: "length units of the orbit",
   vel: "velocity unit of your data (rv), e.g. km/s",
   rad: "radians",
   none: "dimensionless",
@@ -171,6 +172,18 @@ const PARAMETERS = [
     does: "Another way to specify the period. Fast orbits have large n.",
     related: ["P"],
   },
+  {
+    code: "a1sini",
+    variants: ["a2sini"],
+    symbol: "a₁ sin i, a₂ sin i",
+    name: "Projected semimajor axes",
+    group: "shape",
+    unit: UNIT.length,
+    summary: "The component-orbit semimajor axes multiplied by sin i.",
+    does:
+      "Radial velocities constrain these projected sizes without determining the inclination. The numbered forms refer to the corresponding component orbits.",
+    related: ["a1", "a2", "sini", "K1", "K2"],
+  },
 
   /* ---------- ORIENTATION ---------- */
   {
@@ -230,16 +243,29 @@ const PARAMETERS = [
     code: "Omega",
     variants: ["Omega1", "Omega2"],
     symbol: "Ω, Ω₁, Ω₂",
+    name: "Longitude of nodes (modulo π)",
+    group: "orient",
+    unit: UNIT.rad,
+    summary: "The direction of the orbital node in the reference plane, defined modulo π.",
+    does:
+      "Rotates the orbit around the reference-plane normal. For a sky-plane reference, it changes the orientation on the sky but not the radial-velocity curve, so radial velocities alone cannot constrain it. " +
+      "Omega is the node angle in [0, π]; use Omega_asc when you need to identify the ascending node over [0, 2π].",
+    prior: "Uniform(0, π).",
+    example: "Omega1=p.UniformPrior(0, np.pi)",
+    related: ["Omega_asc", "omega", "i"],
+  },
+  {
+    code: "Omega_asc",
+    symbol: "Ω_asc",
     name: "Longitude of ascending node",
     group: "orient",
     unit: UNIT.rad,
-    summary: "The compass direction on the sky of the line where the orbit crosses the sky plane, measured from North.",
+    summary: "The angle from the reference direction to the ascending node, in the reference plane.",
     does:
-      "Spins the whole orbit around our line of sight, like rotating a photo. It changes the orientation of the orbit on the sky but not the radial velocity curve, so radial velocity data alone cannot constrain it. Only astrometry can. " +
-      "As with ω, Ω₁ = Ω + π.",
+      "Unlike Omega, this parameter specifies which node is ascending and spans [0, 2π]. For a sky-plane reference, the reference direction is North. Omega is equivalent to Omega_asc modulo π.",
     prior: "Uniform(0, 2π).",
-    example: "Omega1=p.UniformPrior(0, 2*np.pi)",
-    related: ["omega", "i"],
+    example: "Omega_asc=p.UniformPrior(0, 2*np.pi)",
+    related: ["Omega", "omega", "i"],
   },
   {
     code: "piomega",
@@ -329,15 +355,14 @@ const PARAMETERS = [
   },
   {
     code: "L0",
-    variants: ["l0", "l01", "l02", "uM0", "uM01", "uM02", "u0", "u01", "u02"],
-    symbol: "L₀, l₀, u₀, u_M₀",
-    name: "Longitudes & arguments of latitude at the reference epoch",
+    variants: ["l0", "l01", "l02"],
+    symbol: "L₀, l₀, l₀₁, l₀₂",
+    name: "Longitudes at the reference epoch",
     group: "timing",
     unit: UNIT.rad,
     summary: "Alternative ways of saying where the body is, measured from the sky-plane reference direction instead of from periapsis.",
     does:
-      "These are all combinations of M₀, ν₀, ω and Ω. They exist so you can sample a parameterization that is better behaved for nearly circular or nearly face-on orbits, where periapsis is hard to pin down. " +
-      "Names starting with L / l are measured from the reference direction; names starting with u are measured from the ascending node. A 'M' in the name means a mean (steady pace) angle, otherwise it is a true angle.",
+      "These are alternative phase parameters measured from the reference direction rather than periapsis. They can be useful for nearly circular or face-on orbits, where periapsis is hard to pin down. The numbered lowercase forms refer to the component orbits.",
     related: ["M0", "nu0", "omega", "Omega"],
   },
 
@@ -457,13 +482,15 @@ const PARAMETERS = [
   },
   {
     code: "Msini",
-    symbol: "M_tot sin i",
-    name: "Minimum total mass",
+    variants: ["M1sini", "M2sini"],
+    symbol: "M_tot sin i, M₁ sin i, M₂ sin i",
+    name: "Projected masses",
     group: "mass",
     unit: UNIT.msun,
-    summary: "Total mass multiplied by sin i.",
-    does: "The combination of total mass and inclination that radial velocity data constrains.",
-    related: ["Mtot", "sini"],
+    summary: "The total or component mass multiplied by sin i.",
+    does:
+      "Radial velocities constrain these projected masses when the inclination is unknown. The component forms are M1sini and M2sini; minM1 and minM2 are related minimum-mass outputs.",
+    related: ["Mtot", "M1", "M2", "sini", "minM1", "minM2"],
   },
   {
     code: "mu",
@@ -539,27 +566,15 @@ const PARAMETERS = [
   /* ---------- THIELE-INNES ---------- */
   {
     code: "A",
-    variants: ["B", "F", "G", "A1", "B1", "F1", "G1", "A2", "B2", "F2", "G2"],
-    symbol: "A, B, F, G",
+    variants: ["B", "F", "G", "C", "H", "A1", "B1", "F1", "G1", "C1", "H1", "A2", "B2", "F2", "G2", "C2", "H2"],
+    symbol: "A, B, F, G, C, H",
     name: "Thiele-Innes elements",
     group: "ti",
-    unit: UNIT.pos,
-    summary: "Four numbers that package the size, tilt and rotation of the orbit on the sky.",
+    unit: "length units; angular A, B, F, G variants use position units",
+    summary: "Six constants that package the size, tilt and orientation of the orbit.",
     does:
-      "They are built from a, i, ω and Ω, and they make the astrometric model linear, which is what lets the linear fitters solve for them quickly. " +
-      "Rather than think of them as physical, treat them as the model's internal bookkeeping. Numbered versions (A1, A2) belong to body 1 and body 2.",
-    related: ["a", "i", "omega", "Omega"],
-  },
-  {
-    code: "C",
-    variants: ["H", "C1", "H1", "C2", "H2"],
-    symbol: "C, H",
-    name: "Thiele-Innes elements (out of the sky plane)",
-    group: "ti",
-    unit: UNIT.pos,
-    summary: "The line-of-sight counterparts of A, B, F, G.",
-    does: "Built from a, sin i and ω. They describe how the orbit extends along our line of sight, which is what radial velocities are sensitive to.",
-    related: ["A", "h", "sini"],
+      "A, B, F and G describe the orbit projected onto the sky; C and H describe its line-of-sight projection. The linear fitters can solve for these constants directly. Numbered forms (for example A1 or C2) refer to a component orbit. Only A, B, F and G have angular variants.",
+    related: ["a", "i", "omega", "Omega", "Omega_asc", "sini"],
   },
 
   /* ---------- NUISANCE ---------- */
@@ -620,21 +635,27 @@ const PARAMETERS = [
     summary: "Sample the base-10 logarithm of a parameter instead of the parameter itself.",
     does:
       "Helpful for quantities that can vary by orders of magnitude, like periods, masses and distances. A step in log space is a fixed percentage change, so the sampler treats 10 and 100 as equally far apart as 1000 and 10000. " +
-      "Use p.log(p.P) to get the name 'logP'.",
+      "Use p.log(p.P) to get the name 'logP'; in general, the generated name is log followed by the parameter name.",
     example: "sample_params=[p.log(p.P), p.e, ...]",
     related: ["P", "a"],
   },
   {
     code: "ang",
+    variants: [
+      "a_ang", "b_ang", "p_ang", "r_a_ang", "r_p_ang", "A_ang", "B_ang", "F_ang", "G_ang",
+      "a1_ang", "b1_ang", "p1_ang", "r_a1_ang", "r_p1_ang", "A1_ang", "B1_ang", "F1_ang", "G1_ang",
+      "a2_ang", "b2_ang", "p2_ang", "r_a2_ang", "r_p2_ang", "A2_ang", "B2_ang", "F2_ang", "G2_ang",
+      "dalpha_ang", "ddelta_ang", "mu_alpha_ang", "mu_delta_ang", "dmu_alpha_ang", "dmu_delta_ang",
+    ],
     symbol: "x_ang",
-    name: "Angular-scaled parameters",
+    name: "Angular-unit variants",
     group: "scaled",
-    unit: "angle units of your data",
-    summary: "The angular version of a physical size, such as a1_ang, in angle units on the sky rather than physical length.",
+    unit: "angle, angle/time, or angle/time² units, as appropriate",
+    summary: "The `_ang` form uses angular rather than physical units for supported orbital and astrometric quantities.",
     does:
       "Useful when you don't know the distance, or when parallax is itself a free parameter. The fit then works directly in angles on the sky. " +
-      "Use p.ang(p.a1) to get the name 'a1_ang'. Only the size and shape parameters (a, b, p, r_a, r_p, and A–H) have an angular version.",
+      "Use p.ang(p.a1) to get the name 'a1_ang'. Angular versions exist for a, b, p, r_a, r_p, A, B, F, G and their numbered forms, plus dalpha, ddelta, mu_alpha, mu_delta, dmu_alpha and dmu_delta. C and H do not have angular variants.",
     example: "p.ang(p.a1)  # 'a1_ang'",
-    related: ["parallax", "distance", "a"],
+    related: ["parallax", "distance", "a", "A", "dalpha", "mu_alpha"],
   },
 ];

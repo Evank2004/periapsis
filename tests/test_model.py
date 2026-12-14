@@ -298,6 +298,24 @@ def test_orbit_gaia_astrometry_uses_orbital_phase_and_all_projection_terms():
     assert result == pytest.approx(expected)
 
 
+def test_orbit_gaia_flux_ratio_scales_only_orbital_contribution():
+    orb = Orbit(
+        P=2.0, e=0.0, Tp=1.0, Tepoch=0.0, M1=1.0, M2=2.0,
+        A1_ang=2.0, B1_ang=3.0, F1_ang=5.0, G1_ang=7.0,
+        dalpha_ang=11.0, ddelta_ang=13.0, mu_alpha_ang=17.0, mu_delta_ang=19.0,
+        parallax=23.0,
+    )
+
+    result = orb.gaia_astrometry(
+        1.0, spsi=2.0, cpsi=3.0, par_factor=29.0,
+        system="1", flux_ratio=0.5,
+    )
+
+    linear = (11.0 + 17.0) * 2.0 + (13.0 + 19.0) * 3.0 + 23.0 * 29.0
+    orbital = 3.0 * 2.0 + 2.0 * 3.0
+    assert result == pytest.approx(linear + 0.5 * orbital)
+
+
 def test_orbit_astrometry_with_t_array():
     orb = Orbit(P=10.0, e=0.5, Tp=0.0, M1=1.0, M2=2.0, i=0.1, Omega=0.2, omega=0.3, dalpha=0.0, ddelta=0.0, distance=1000.0, mu_alpha=0.0, mu_delta=0.0, gamma=100.0)
     t_array = [0.0, 1.0, 2.0]

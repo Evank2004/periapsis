@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fitting an orbit</title>
+  <meta name="description"
+    content="Documentation for periapsis, an open-source Python package for fitting orbits to astrometry and radial velocity data.">
+  <link rel="icon" href="../favicon.svg">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link href="../docs.css" rel="stylesheet">
+</head>
+
+<body data-root="..">
+  <header class="topbar">
+    <button class="icon-btn" id="menuBtn" aria-label="Menu"><i class="bi bi-list"></i></button>
+    <a class="brand" href="../">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <ellipse cx="16" cy="16" rx="14" ry="8" fill="none" stroke="currentColor" stroke-width="2"
+          transform="rotate(-25 16 16)" style="color:var(--accent)" />
+        <circle cx="9" cy="19" r="3" fill="currentColor" style="color:var(--accent)" />
+        <circle cx="21" cy="13" r="1.6" fill="currentColor" />
+      </svg>
+      periapsis
+    </a>
+    <span class="badge-ver">v1.0.1</span>
+    <div class="spacer"></div>
+    <div class="search-wrap">
+      <i class="bi bi-search"></i>
+      <input id="searchInput" type="search" placeholder="Search the docs" autocomplete="off"
+        aria-label="Search the docs">
+      <kbd>/</kbd>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+    <a class="icon-btn" href="https://github.com/Evank2004/periapsis" target="_blank" rel="noopener"
+      aria-label="GitHub repository"><i class="bi bi-github"></i></a>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle theme"></button>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Documentation">
+      <h6>Welcome</h6>
+<a href="../">Introduction</a>
+<h6>Getting started</h6>
+<a href="../getting-started/">Install and quick start</a>
+<a href="../concepts/">How it works</a>
+<h6>Building a fit</h6>
+<a href="../data/">Data</a>
+<a href="../fitting/" class="active" aria-current="page">Fitting</a>
+<a href="../parameters/">Parameters</a>
+<h6>After the fit</h6>
+<a href="../results/">Results and plots</a>
+<a href="../orbit/">Orbit model</a>
+<h6>Examples</h6>
+<a href="../examples/">Examples</a>
+<h6>Reference</h6>
+<a href="../reference/">Reference</a>
+    </nav>
+    <aside class="toc" id="toc" aria-label="On this page">
+      <h6>On this page</h6>
+<a class="level-2" href="#priors">Priors</a>
+<a class="level-3" href="#priors-on-derived-parameters">Priors on derived parameters</a>
+<a class="level-3" href="#choosing-priors-wisely">Choosing priors wisely</a>
+<a class="level-2" href="#fitters">Fitters</a>
+<a class="level-3" href="#which-one-should-i-use">Which one should I use?</a>
+<a class="level-3" href="#ultranestlinearfitter">UltranestLinearFitter</a>
+<a class="level-3" href="#ultranestfitter">UltranestFitter</a>
+<a class="level-3" href="#mcmclinearfitter">MCMCLinearFitter</a>
+<a class="level-3" href="#mcmcfitter">MCMCFitter</a>
+<a class="level-3" href="#initial-guesses">Initial guesses</a>
+<a class="level-2" href="#jitter-offsets-trends">Jitter, offsets &amp; trends</a>
+<a class="level-3" href="#jitter">Jitter</a>
+<a class="level-3" href="#instrument-offsets">Instrument offsets</a>
+<a class="level-3" href="#trends">Trends</a>
+<a class="level-3" href="#flux-ratios">Flux ratios</a>
+<a class="level-3" href="#companion-mass">Companion mass</a>
+<a class="level-3" href="#null-hypothesis">Null hypothesis</a>
+    </aside>
+    <main>
+      <div class="content">
+        <section id="page-fitting">
+          <h1 id="fitting-an-orbit">Fitting an orbit</h1>
+<h2 id="priors">Priors</h2>
+<p>Priors describe what values are plausible for model parameters before fitting. A prior can define a distribution to sample from, hold a parameter fixed, or constrain a derived quantity. During fitting, <code>periapsis</code> combines the prior information with the data likelihood to estimate the posterior distribution. If a prior doesn't specify a unit, <code>periapsis</code> uses the corresponding data unit when available; otherwise, it uses the parameter's canonical unit. </p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Prior</th>
+<th>Use it when</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UniformPrior(low, high)</code></td>
+<td>Any value in a range is equally likely.</td>
+<td><code>K1=p.UniformPrior(-100, 100, unit='km/s')</code></td>
+</tr>
+<tr>
+<td><code>LogUniformPrior(low, high)</code></td>
+<td>The value could be anywhere across orders of magnitude (periods, masses, sizes).</td>
+<td><code>P=p.LogUniformPrior(1, 1e4)</code></td>
+</tr>
+<tr>
+<td><code>NormalPrior(mean, std)</code></td>
+<td>You have a measurement with a Gaussian uncertainty.</td>
+<td><code>distance=p.NormalPrior(5100, 100, unit='pc')</code></td>
+</tr>
+<tr>
+<td><code>LogNormalPrior(mean, std)</code></td>
+<td>A Gaussian in <em>log<sub>10</sub></em> of the value. Note that <code>mean</code> and <code>std</code> here are in log space.</td>
+<td><code>M1=p.LogNormalPrior(0, 0.2)</code></td>
+</tr>
+<tr>
+<td><code>BetaPrior(alpha, beta)</code></td>
+<td>You want a flexible, bounded distribution whose shape is controlled by two positive parameters.</td>
+<td><code>e=p.BetaPrior(0.867, 3.03)</code></td>
+</tr>
+<tr>
+<td><code>FixedPrior(value)</code></td>
+<td>You know the value exactly, or want to hold the parameter constant.</td>
+<td><code>M1=p.FixedPrior(0.78)</code></td>
+</tr>
+<tr>
+<td><code>Bounds(lower, upper)</code></td>
+<td>Restrict a <em>derived</em> quantity without sampling it. Either bound can be omitted.</td>
+<td><code>M2=p.Bounds(upper=50)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="priors-on-derived-parameters">Priors on derived parameters</h3>
+<p>You can put a prior on any parameter, not only the ones being sampled.
+<code>periapsis</code> converts between parameterizations automatically, so a prior
+on <code>cosi</code>, a prior on <code>a1</code> and a fixed <code>M1</code> can together determine the
+sampling. Use <code>Bounds</code> to apply a hard limit on a derived parameter,
+such as rejecting any orbit whose companion would be above a certain
+mass.</p>
+<h3 id="choosing-priors-wisely">Choosing priors wisely</h3>
+<ul>
+<li>Use <strong>uniform in <code>cosi</code></strong> rather than uniform in <code>i</code> when
+    orientation is random.</li>
+<li>Use <strong>log-uniform</strong> for quantities that could span orders of
+    magnitude.</li>
+<li>The range of your <code>P</code> prior also sets the periods searched when
+    building the initial guess, so don't make it wider than necessary.</li>
+<li>Never give two priors that both determine the same quantity (for
+    example a prior on <code>a1</code>, a prior on <code>a</code> and priors on both masses).
+    periapsis stops with an error. See
+    <a href="../reference/#troubleshooting">Troubleshooting</a>.</li>
+</ul>
+<h2 id="fitters">Fitters</h2>
+<p>A fitter holds your priors and the sampler settings. Create one, then
+call <code>.fit(data, rng=...)</code> to get a <a href="../results/#results">FitResults</a> object.</p>
+<h3 id="which-one-should-i-use">Which one should I use?</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Linear</th>
+<th>Full</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Nested sampling</strong><br />
+(UltraNest)</td>
+<td><code>UltranestLinearFitter</code><br />
+A good first choice. Explores the prior range without an initial guess.</td>
+<td><code>UltranestFitter</code></td>
+</tr>
+<tr class="even">
+<td><strong>MCMC</strong><br />
+(emcee)</td>
+<td><code>MCMCLinearFitter</code></td>
+<td><code>MCMCFitter</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>Nested sampling</strong> explores the whole prior range without needing a
+    starting point and copes well with posteriors that have several
+    separate peaks, which happens when the period is ambiguous.</li>
+<li><strong>MCMC</strong> starts a group of "walkers" from an initial guess. It can
+    be faster on well-behaved problems, but you must check that it has
+    converged.</li>
+<li><strong>Linear</strong> fitters sample fewer parameters and are usually the
+    fastest route to a clean answer.</li>
+</ul>
+<h3 id="ultranestlinearfitter">UltranestLinearFitter</h3>
+<pre><code class="language-python">fitter = p.UltranestLinearFitter(
+    output_params=(&quot;P&quot;, &quot;e&quot;, &quot;Tp&quot;),
+    linear_params=(),            # extra linear terms: &quot;dgamma&quot;, &quot;dmu_alpha&quot;, &quot;dmu_delta&quot;
+    ref_epoch=None,
+    min_num_live_points=400, min_ess=400, dlogz=0.5,
+    max_ncalls=None,
+    quiet=False,
+    **priors,
+)
+results = fitter.fit(data, rng=np.random.default_rng(0))
+</code></pre>
+<h3 id="ultranestfitter">UltranestFitter</h3>
+<pre><code class="language-python">fitter = p.UltranestFitter(
+    output_params=[&quot;P&quot;, &quot;a1&quot;, &quot;e&quot;, &quot;M0&quot;, &quot;omega&quot;, &quot;cosi&quot;, &quot;Omega&quot;],
+    ref_epoch=None,
+    min_num_live_points=400, min_ess=400, quiet=False,
+    **priors,
+)
+results = fitter.fit(data, rng=np.random.default_rng(0))
+</code></pre>
+<p><code>output_params</code> are the parameters reported in the results. Every prior
+that is not a <code>FixedPrior</code> or <code>Bounds</code> becomes a sampled dimension.</p>
+<div class="callout">
+<p><span class="t">Sampler settings</span> <code>min_num_live_points</code> sets how
+many points explore the space (more is slower but more thorough, and
+better for tricky or multi-peaked posteriors). <code>min_ess</code> is the minimum
+effective sample size you want in the results. <code>max_ncalls</code> stops the
+run after that many likelihood evaluations, which is useful for quick
+tests.</p>
+</div>
+<h3 id="mcmclinearfitter">MCMCLinearFitter</h3>
+<pre><code class="language-python">fitter = p.MCMCLinearFitter(
+    nwalkers=32, niter=10000,
+    sampled_params=(&quot;P&quot;, &quot;e&quot;, &quot;t0&quot;),
+    linear_params=(),
+    npeaks=1,
+    ref_epoch=None,
+    **priors,
+)
+results = fitter.fit(joint_data, rng=np.random.default_rng(0))
+</code></pre>
+<h3 id="mcmcfitter">MCMCFitter</h3>
+<pre><code class="language-python">fitter = p.MCMCFitter(
+    nwalkers=32, niter=10000,
+    sample_params=[&quot;P&quot;, &quot;t0&quot;, &quot;a1&quot;, &quot;e&quot;, &quot;cosi&quot;, &quot;omega1&quot;, &quot;Omega1&quot;, &quot;dalpha&quot;, &quot;ddelta&quot;, &quot;mu_alpha&quot;, &quot;mu_delta&quot;], npeaks=1, ref_epoch=None, pool=None,
+    **priors,
+)
+results = fitter.fit(data, rng=np.random.default_rng(0))
+</code></pre>
+<p><code>nwalkers</code> is the number of walkers (use at least twice the number of
+sampled parameters) and <code>niter</code> the number of steps each takes.
+<code>sample_params</code> lists the parameters that are sampled, and every one
+needs a prior, directly or through a parameter it can be converted from.
+Pass a <code>multiprocessing</code> pool to <code>pool</code> to parallelize.</p>
+<p>For MCMC, <code>fit()</code> takes a random-number generator (<code>rng</code>) so results are
+reproducible. Choose a different initial-guess class with the
+<code>initial</code> argument when creating the fitter.</p>
+<h3 id="initial-guesses">Initial guesses</h3>
+<p>MCMC needs a place to start, and a good starting period makes
+convergence far faster and keeps the sampler out of false solutions. By
+default periapsis picks a starter based on your data type:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Data</th>
+<th>Method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AstrometryInitialGuess</code>, <code>AstrometryLinearInitialGuess</code></td>
+<td>2D astrometry</td>
+<td>Lomb-Scargle periodogram on both axes to estimate the period and orbit size.</td>
+</tr>
+<tr>
+<td><code>GaiaInitialGuess</code>, <code>GaiaLinearInitialGuess</code></td>
+<td>Gaia scan data</td>
+<td>A general linear periodogram designed for one-dimensional scanning astrometry.</td>
+</tr>
+<tr>
+<td><code>RVInitialGuess</code>, <code>RVLinearInitialGuess</code></td>
+<td>Radial velocities</td>
+<td>A periodogram suited to uneven sampling and eccentric orbits.</td>
+</tr>
+<tr>
+<td><code>JointInitialGuess</code>, <code>JointLinearInitialGuess</code></td>
+<td>Joint data</td>
+<td>A periodogram that uses all data sets at once.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For sparse data, set <code>npeaks</code> greater than one to try several periodogram candidates. This can help avoid starting near a local minimum or period alias, though it does not guarantee convergence.
+Each one finishes by running a global optimizer and a local minimizer,
+then scatters the walkers in a small ball around that solution. In the case that multiple peaks were selected from the periodogram, the best solution from the global optimizers is selected to seed the sampler. Pass
+your own by passing <code>initial=p.RVInitialGuess</code> when creating a fitter.</p>
+<p><a id="nuisance"></a></p>
+<h2 id="jitter-offsets-trends">Jitter, offsets &amp; trends</h2>
+<p>Real data are messier than a clean orbit. These optional terms absorb
+the mess so it doesn't distort the orbit. Each is described in more
+detail in the <a href="../parameters/#parameters">parameter reference</a>.</p>
+<h3 id="jitter">Jitter</h3>
+<p>Add extra scatter in quadrature to your error bars. Give it a prior
+named by data type, and by instrument if you set <code>instrument=</code>:</p>
+<pre><code class="language-python">fitter = p.UltranestLinearFitter(
+    P=p.LogUniformPrior(1, 100), e=p.UniformPrior(0, 0.99), Tp=p.UniformPrior(-10, 30),
+    rv_jitter=p.LogUniformPrior(0.01, 5),            # all RV data
+    # rv_HARPS_jitter=...                             # one named instrument
+    # astro_jitter=..., astro_HST_jitter=...          # astrometry
+)
+</code></pre>
+<h3 id="instrument-offsets">Instrument offsets</h3>
+<pre><code class="language-python">data = p.JointData([rv_harps, rv_uves], instrument_offsets=True, ref_rv_instrument=&quot;HARPS&quot;)
+</code></pre>
+<p>With <code>instrument_offsets=True</code>, <code>JointData</code> automatically includes an offset for each non-reference instrument. To constrain an offset, give the parameter a prior -- for example, <code>rv_UVES_offset</code> or <code>astro_HST_x_offset</code> and <code>astro_HST_y_offset</code>.</p>
+<h3 id="trends">Trends</h3>
+<p>For a distant, unseen companion that causes a slow drift in velocity or
+proper motion, add the trend terms to the linear solve:</p>
+<pre><code class="language-python">p.UltranestLinearFitter(..., linear_params=[&quot;dgamma&quot;, &quot;dmu_alpha&quot;, &quot;dmu_delta&quot;])
+</code></pre>
+<h3 id="flux-ratios">Flux ratios</h3>
+<p>When both stars contribute light, the measured position is a blend.
+For 2D or Gaia astrometry, set <code>band</code> to the filter used and include a prior for the matching flux-ratio parameter. For example, <code>band="F814W"</code> with <code>f_F814W</code>, or for Gaia, <code>band="G"</code>, with an <code>f_G</code> prior. This affects the astrometry for the specified component (<code>system=1</code> or <code>system=2</code>); relative astrometry is unchanged. A flux-ratio consistent with zero means the companion contributes negligible light in that band or is entirely dark. </p>
+<h3 id="companion-mass">Companion mass</h3>
+<p>For fits that include astrometry, give the visible star a fixed mass and
+periapsis derives the companion mass (<code>M2</code>) for every sample.
+<code>all_stats</code> reports it, and you can plot it with
+<code>p.mass_distribution(results)</code>.</p>
+<pre><code class="language-python">fitter = p.UltranestLinearFitter(..., M1=p.FixedPrior(0.78))
+</code></pre>
+<p>Radial velocity data alone only give a minimum mass (<code>minM2</code>) because
+the inclination is unknown.</p>
+<h3 id="null-hypothesis">Null hypothesis</h3>
+<p>Every fit also fits a no-companion model (a single star with only the
+straight-line motion and constant velocity) by least squares and reports
+how much better the orbit does. This is the \(\Delta\chi^2\) in the
+output of <code>all_stats</code>.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>window.SEARCH_INDEX = [{"title": "periapsis", "hint": "Page", "href": "../", "text": "periapsis"}, {"title": "Citations", "hint": "periapsis", "href": "../#citations", "text": "citations"}, {"title": "What periapsis does", "hint": "periapsis", "href": "../#what-periapsis-does", "text": "what periapsis does"}, {"title": "Features", "hint": "periapsis", "href": "../#features", "text": "features"}, {"title": "Explore an orbit", "hint": "periapsis", "href": "../#explore-an-orbit", "text": "explore an orbit"}, {"title": "Getting started", "hint": "Page", "href": "../getting-started/", "text": "getting started"}, {"title": "Installation", "hint": "Getting started", "href": "../getting-started/#installation", "text": "installation"}, {"title": "From source", "hint": "Getting started", "href": "../getting-started/#from-source", "text": "from source"}, {"title": "Quick start", "hint": "Getting started", "href": "../getting-started/#quick-start", "text": "quick start"}, {"title": "Joint astrometry and radial velocity", "hint": "Getting started", "href": "../getting-started/#joint-astrometry-and-radial-velocity", "text": "joint astrometry and radial velocity"}, {"title": "How it works", "hint": "Page", "href": "../concepts/", "text": "how it works"}, {"title": "From orbit to measurements", "hint": "How it works", "href": "../concepts/#from-orbit-to-measurements", "text": "from orbit to measurements"}, {"title": "Full and linearized fitters", "hint": "How it works", "href": "../concepts/#full-and-linearized-fitters", "text": "full and linearized fitters"}, {"title": "Units and conventions", "hint": "How it works", "href": "../concepts/#units-and-conventions", "text": "units and conventions"}, {"title": "Bodies and reference time", "hint": "How it works", "href": "../concepts/#bodies-and-reference-time", "text": "bodies and reference time"}, {"title": "Data", "hint": "Page", "href": "../data/", "text": "data"}, {"title": "Data classes", "hint": "Data", "href": "../data/#data-classes", "text": "data classes"}, {"title": "RadialVelocityData", "hint": "Data", "href": "../data/#radialvelocitydata", "text": "radialvelocitydata"}, {"title": "AstrometryData", "hint": "Data", "href": "../data/#astrometrydata", "text": "astrometrydata"}, {"title": "GaiaData", "hint": "Data", "href": "../data/#gaiadata", "text": "gaiadata"}, {"title": "JointData", "hint": "Data", "href": "../data/#jointdata", "text": "jointdata"}, {"title": "Fitting an orbit", "hint": "Page", "href": "../fitting/", "text": "fitting an orbit"}, {"title": "Priors", "hint": "Fitting an orbit", "href": "../fitting/#priors", "text": "priors"}, {"title": "Priors on derived parameters", "hint": "Fitting an orbit", "href": "../fitting/#priors-on-derived-parameters", "text": "priors on derived parameters"}, {"title": "Choosing priors wisely", "hint": "Fitting an orbit", "href": "../fitting/#choosing-priors-wisely", "text": "choosing priors wisely"}, {"title": "Fitters", "hint": "Fitting an orbit", "href": "../fitting/#fitters", "text": "fitters"}, {"title": "Which one should I use?", "hint": "Fitting an orbit", "href": "../fitting/#which-one-should-i-use", "text": "which one should i use?"}, {"title": "UltranestLinearFitter", "hint": "Fitting an orbit", "href": "../fitting/#ultranestlinearfitter", "text": "ultranestlinearfitter"}, {"title": "UltranestFitter", "hint": "Fitting an orbit", "href": "../fitting/#ultranestfitter", "text": "ultranestfitter"}, {"title": "MCMCLinearFitter", "hint": "Fitting an orbit", "href": "../fitting/#mcmclinearfitter", "text": "mcmclinearfitter"}, {"title": "MCMCFitter", "hint": "Fitting an orbit", "href": "../fitting/#mcmcfitter", "text": "mcmcfitter"}, {"title": "Initial guesses", "hint": "Fitting an orbit", "href": "../fitting/#initial-guesses", "text": "initial guesses"}, {"title": "Jitter, offsets \u0026 trends", "hint": "Fitting an orbit", "href": "../fitting/#jitter-offsets-trends", "text": "jitter, offsets \u0026 trends"}, {"title": "Jitter", "hint": "Fitting an orbit", "href": "../fitting/#jitter", "text": "jitter"}, {"title": "Instrument offsets", "hint": "Fitting an orbit", "href": "../fitting/#instrument-offsets", "text": "instrument offsets"}, {"title": "Trends", "hint": "Fitting an orbit", "href": "../fitting/#trends", "text": "trends"}, {"title": "Flux ratios", "hint": "Fitting an orbit", "href": "../fitting/#flux-ratios", "text": "flux ratios"}, {"title": "Companion mass", "hint": "Fitting an orbit", "href": "../fitting/#companion-mass", "text": "companion mass"}, {"title": "Null hypothesis", "hint": "Fitting an orbit", "href": "../fitting/#null-hypothesis", "text": "null hypothesis"}, {"title": "Parameters", "hint": "Page", "href": "../parameters/", "text": "parameters"}, {"title": "Choosing parameters", "hint": "Parameters", "href": "../parameters/#choosing-parameters", "text": "choosing parameters"}, {"title": "What do I need to provide?", "hint": "Parameters", "href": "../parameters/#what-do-i-need-to-provide", "text": "what do i need to provide?"}, {"title": "Parameter reference", "hint": "Parameters", "href": "../parameters/#parameter-reference", "text": "parameter reference"}, {"title": "Results and plots", "hint": "Page", "href": "../results/", "text": "results and plots"}, {"title": "Results \u0026 diagnostics", "hint": "Results and plots", "href": "../results/#results-diagnostics", "text": "results \u0026 diagnostics"}, {"title": "FitResults", "hint": "Results and plots", "href": "../results/#fitresults", "text": "fitresults"}, {"title": "Statistics", "hint": "Results and plots", "href": "../results/#statistics", "text": "statistics"}, {"title": "Checking MCMC convergence", "hint": "Results and plots", "href": "../results/#checking-mcmc-convergence", "text": "checking mcmc convergence"}, {"title": "Plots", "hint": "Results and plots", "href": "../results/#plots", "text": "plots"}, {"title": "Orbit model", "hint": "Page", "href": "../orbit/", "text": "orbit model"}, {"title": "The Orbit class", "hint": "Orbit model", "href": "../orbit/#the-orbit-class", "text": "the orbit class"}, {"title": "Examples", "hint": "Page", "href": "../examples/", "text": "examples"}, {"title": "Reference", "hint": "Page", "href": "../reference/", "text": "reference"}, {"title": "Troubleshooting", "hint": "Reference", "href": "../reference/#troubleshooting", "text": "troubleshooting"}, {"title": "Common questions", "hint": "Reference", "href": "../reference/#common-questions", "text": "common questions"}, {"title": "Glossary", "hint": "Reference", "href": "../reference/#glossary", "text": "glossary"}, {"title": "Citing \u0026 credits", "hint": "Reference", "href": "../reference/#citing-credits", "text": "citing \u0026 credits"}];</script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="../parameters.js"></script>
+  <script src="../docs.js"></script>
+</body>
+
+</html>

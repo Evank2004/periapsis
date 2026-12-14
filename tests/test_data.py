@@ -24,6 +24,7 @@ class DummyOrbit:
         self.derived_params = {} if derived_params is None else derived_params
         self.calls = []
         self.astrometry_kwargs = None
+        self.gaia_kwargs = None
 
     def astrometry(self, t, plxf_x=0.0, plxf_y=0.0, system=None, **kwargs):
         self.astrometry_kwargs = kwargs
@@ -39,7 +40,8 @@ class DummyOrbit:
         self.calls.append(("rv", t, system))
         return self.rv_values
 
-    def gaia_astrometry(self, t, spsi, cpsi, plx_fac, system=None):
+    def gaia_astrometry(self, t, spsi, cpsi, plx_fac, system=None, flux_ratio=None):
+        self.gaia_kwargs = {"flux_ratio": flux_ratio}
         self.calls.append(
             ("gaia_astrometry", t, spsi, cpsi, plx_fac, system)
         )
@@ -414,6 +416,16 @@ def test_gaia_chi2_uses_reported_uncertainties_without_jitter():
     assert call[3] is data.cpsi
     assert call[4] is data.plx_fac
     assert call[5] == "1"
+    assert orbit.gaia_kwargs == {"flux_ratio": None}
+
+
+def test_gaia_model_prediction_passes_band_flux_ratio_to_orbit():
+    data = make_gaia(band="G")
+    orbit = DummyOrbit(gaia=[0.0, 0.0, 0.0], params={"f_G": 0.4})
+
+    data.model_prediction(orbit)
+
+    assert orbit.gaia_kwargs == {"flux_ratio": 0.4}
 
 
 def test_gaia_chi2_applies_instrument_offset():
